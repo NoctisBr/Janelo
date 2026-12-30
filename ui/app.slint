@@ -1,0 +1,1251 @@
+import "fontes/Figtree_400Regular.ttf";
+import "fontes/Figtree_600SemiBold.ttf";
+import "fontes/Figtree_700Bold.ttf";
+import { AboutSlint, Palette } from "std-widgets.slint";
+import { L } from "textos.slint";
+export { L }
+
+// Janelo - interface
+export struct Jogo {
+    chave: string, nome: string, inicial: string,
+    icone: image, tem-icone: bool,
+    aberto: bool, sem-borda: bool, salvo: bool, novo: bool,
+    linha: string,
+    cabeca: bool, recolhido: bool, // titulo de um grupo, e nao um jogo
+}
+export struct Detalhe {
+    chave: string, nome: string, inicial: string,
+    icone: image, tem-icone: bool,
+    aberto: bool, sem-borda: bool, salvo: bool,
+    linha: string,
+    auto: bool, tamanho: int, forte: bool, monitor: int, espera: int,
+    prender: bool, escurecer: bool, silenciar: bool, medida: string,
+    mx: float, my: float, mw: float, mh: float, proporcao: float,
+    tela: string,
+    movivel: bool, esticavel: bool, centro: bool,
+    grupo: string,
+    larg: int, alt: int, // do monitor
+}
+export struct Tela { x: float, y: float, w: float, h: float, nome: string }
+export struct Medida { nome: string, l: int, a: int, atual: bool, minha: bool, solta: bool } // minha: criada pela pessoa; solta: em uso e ainda nao salva
+export struct ItemIdioma { nome: string, fonte: string }
+// Outro jogo aberto, no desenho com todos.
+export struct Vizinho { chave: string, nome: string, inicial: string, icone: image, tem-icone: bool, x: float, y: float, w: float, h: float, borda: bool }
+export struct Ponto { x: float, y: float }
+export struct Janela { chave: string, nome: string, inicial: string, icone: image, tem-icone: bool }
+
+export global T {
+    in-out property <bool> claro;
+    out property <color> fundo: root.claro ? #f1f3f6 : #17191e;
+    out property <color> lado: root.claro ? #ffffff : #1f2229;
+    out property <color> campo: root.claro ? #eef0f4 : #272b34;
+    out property <color> campo2: root.claro ? #dfe3ea : #313641;
+    out property <color> risco: root.claro ? #cfd5de : #363b47;
+    out property <color> texto: root.claro ? #191c22 : #f1f3f6;
+    out property <color> fraco: root.claro ? #555d6b : #a9b0bd;
+    out property <color> ok: root.claro ? #0b7a55 : #56d9ab;
+    out property <color> ok-claro: root.claro ? #0a8f63 : #74e5bd;
+    out property <color> no-ok: root.claro ? #ffffff : #08281d;
+    out property <color> aviso: root.claro ? #8a5700 : #f4bb62;
+    out property <color> erro: root.claro ? #b3261e : #ff8f85;
+    // Trilho e item marcado dos botoes de escolha; o amarelo da borda e o desenho do monitor nao mudam com o tema.
+    out property <color> trilho: root.claro ? #e3e7ed : #17191e;
+    out property <color> escolhido: root.claro ? #ffffff : #313641;
+    out property <color> amarelo: #f4bb62;
+    out property <color> na-tela: #f1f3f6;
+}
+
+// Ultimo clique na janela, em qualquer lugar. Serve para fechar um campo vazio quando a pessoa clica fora dele.
+export global Clique {
+    in property <int> apertou; in property <int> soltou; // contadores
+    in property <length> x; in property <length> y;
+}
+
+component Clicavel inherits TouchArea { mouse-cursor: pointer; }
+
+component Botao inherits Rectangle {
+    in property <string> texto;
+    in property <bool> principal;
+    in property <bool> discreto;
+    in property <bool> esquerda;
+    in property <string> fonte: "";
+    in property <bool> ligado: true;
+    in property <bool> contorno;
+    in property <image> icone;
+    private property <length> ic: root.icone.width > 0 ? 28px : 0px;
+    callback clicado();
+    callback direito(length, length);
+    height: 42px;
+    min-width: t.preferred-width + root.ic + (root.discreto ? 20px : 36px);
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 9px;
+    opacity: root.ligado ? 1 : 0.45;
+    forward-focus: f;
+    border-width: f.has-focus || root.contorno ? 2px : 0px;
+    border-color: f.has-focus ? T.texto : T.ok;
+    background: root.principal ? (a.has-hover ? T.ok-claro : T.ok)
+        : root.discreto ? (a.has-hover ? T.campo : transparent)
+        : (a.has-hover ? T.risco : T.campo2);
+    animate background { duration: 120ms; }
+    accessible-role: button;
+    accessible-label: root.texto;
+    accessible-action-default => { if (root.ligado) { root.clicado(); } }
+    f := FocusScope {
+        enabled: root.ligado;
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == "\n" || e.text == " ") { root.clicado(); return accept; }
+            return reject;
+        }
+    }
+    a := Clicavel {
+        enabled: root.ligado; clicked => { root.clicado(); }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.up) { root.direito(self.mouse-x, self.mouse-y); } }
+    }
+    t := Text {
+        text: root.texto; font-size: 14px; font-weight: 600; font-family: root.fonte;
+        color: root.principal ? T.no-ok : root.discreto && !a.has-hover ? T.fraco : T.texto;
+        horizontal-alignment: center; vertical-alignment: center;
+        x: root.ic + (root.esquerda ? 12px : (parent.width - self.width - root.ic) / 2); height: 100%; width: self.preferred-width;
+    }
+    if root.ic > 0: Image { x: t.x - root.ic; y: (parent.height - 18px) / 2; width: 18px; height: 18px; source: root.icone; colorize: t.color; }
+}
+
+component Chave inherits Rectangle {
+    in property <bool> ligado;
+    in property <string> rotulo;
+    callback mudou(bool);
+    width: 46px; height: 26px;
+    border-radius: 13px;
+    background: root.ligado ? T.ok : T.campo2;
+    border-width: f.has-focus ? 2px : 0px;
+    border-color: T.texto;
+    animate background { duration: 150ms; }
+    accessible-role: switch;
+    accessible-label: root.rotulo;
+    accessible-checked: root.ligado;
+    accessible-action-default => { root.mudou(!root.ligado); }
+    forward-focus: f;
+    f := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == "\n" || e.text == " ") { root.mudou(!root.ligado); return accept; }
+            return reject;
+        }
+    }
+    Rectangle {
+        width: 18px; height: 18px; border-radius: 9px; y: 4px;
+        x: root.ligado ? 24px : 4px;
+        background: root.ligado ? T.no-ok : T.fraco;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+    Clicavel { clicked => { root.mudou(!root.ligado); } }
+}
+
+component Escolha inherits Rectangle {
+    in property <[string]> opcoes;
+    in property <int> atual;
+    callback escolheu(int);
+    background: T.trilho;
+    border-radius: 9px;
+    height: 38px;
+    horizontal-stretch: 0;
+    HorizontalLayout {
+        padding: 3px; spacing: 3px;
+        for o[i] in root.opcoes: Rectangle {
+            border-radius: 7px;
+            background: i == root.atual ? T.escolhido : a.has-hover ? T.campo : transparent;
+            border-width: f.has-focus ? 2px : 0px;
+            border-color: T.texto;
+            accessible-role: button;
+            accessible-label: o;
+            accessible-checked: i == root.atual;
+            accessible-action-default => { root.escolheu(i); }
+            f := FocusScope {
+                focus-on-click: false;
+                key-pressed(e) => {
+                    if (e.text == "\n" || e.text == " ") { root.escolheu(i); return accept; }
+                    return reject;
+                }
+            }
+            HorizontalLayout {
+                padding-left: 14px; padding-right: 14px;
+                Text {
+                    text: o; font-size: 13px; font-weight: i == root.atual ? 600 : 400;
+                    color: i == root.atual ? T.texto : T.fraco;
+                    vertical-alignment: center; horizontal-alignment: center;
+                }
+            }
+            a := Clicavel { clicked => { root.escolheu(i); } }
+        }
+    }
+}
+
+component Icone inherits Rectangle {
+    in property <image> imagem;
+    in property <bool> tem;
+    in property <string> inicial;
+    in property <length> lado: 36px;
+    width: root.lado; height: root.lado;
+    border-radius: root.lado / 5;
+    background: root.tem ? transparent : T.campo2;
+    if root.tem: Image { source: root.imagem; width: 100%; height: 100%; image-fit: contain; image-rendering: smooth; }
+    if !root.tem: Text { text: root.inicial; font-size: root.lado * 0.46; font-weight: 700; color: T.fraco; }
+}
+
+component LinhaJogo inherits Rectangle {
+    in property <Jogo> jogo;
+    in property <bool> marcado;
+    in property <int> tamanho; // 0 icone medio, 1 grande, 2 pequeno, 3 so o nome
+    in property <bool> arrastavel;
+    callback clicado();
+    callback menu(length, length);
+    callback arrastou(length, length);
+    callback largou(bool);
+    private property <bool> pego; private property <bool> andou;
+    private property <length> dx; private property <length> dy;
+    border-radius: root.tamanho >= 2 ? 8px : 10px;
+    background: root.marcado ? T.campo2 : a.has-hover ? T.campo : transparent;
+    border-width: f.has-focus ? 2px : 0px;
+    border-color: T.texto;
+    accessible-role: button;
+    accessible-label: jogo.nome + ", " + jogo.linha;
+    accessible-action-default => { root.clicado(); }
+    f := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == "\n" || e.text == " ") { root.clicado(); return accept; }
+            return reject;
+        }
+    }
+    a := TouchArea {
+        mouse-cursor: root.pego && root.andou ? grabbing : pointer;
+        clicked => { if (!root.andou) { root.clicado(); } }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.up) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { root.pego = true; root.andou = false; root.dx = self.mouse-x; root.dy = self.mouse-y; }
+            if (root.pego && (e.kind == PointerEventKind.cancel || (e.kind == PointerEventKind.up && e.button == PointerEventButton.left))) {
+                root.pego = false;
+                if (root.andou) { root.largou(e.kind == PointerEventKind.up); }
+            }
+        }
+        moved => {
+            if (root.pego && root.arrastavel && (abs(self.mouse-x - root.dx) > 6px || abs(self.mouse-y - root.dy) > 6px)) { root.andou = true; }
+            if (root.pego && root.andou) { root.arrastou(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+        }
+    }
+    Rectangle {
+        x: 0; width: 3px; border-radius: 1.5px; background: T.ok;
+        height: root.marcado ? parent.height * 0.44 : 0px; y: (parent.height - self.height) / 2;
+        animate height { duration: 160ms; easing: ease-out; }
+    }
+    HorizontalLayout {
+        padding-left: 10px; padding-right: 12px; spacing: 12px;
+        if root.tamanho < 3: VerticalLayout { alignment: center; Icone { lado: root.tamanho == 1 ? 56px : root.tamanho == 2 ? 26px : 38px; imagem: jogo.icone; tem: jogo.tem-icone; inicial: jogo.inicial; opacity: jogo.aberto ? 1 : 0.6; } }
+        VerticalLayout {
+            alignment: center; spacing: 2px; horizontal-stretch: 1;
+            Text { text: jogo.nome; font-size: 14px; font-weight: 600; color: jogo.aberto ? T.texto : T.fraco; overflow: elide; }
+            if root.tamanho < 2: HorizontalLayout {
+                spacing: 6px;
+                if jogo.aberto: VerticalLayout { alignment: center; Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: jogo.sem-borda ? T.ok : T.aviso; } }
+                Text { text: jogo.linha; font-size: 13px; color: T.fraco; overflow: elide; horizontal-stretch: 1; }
+            }
+        }
+        if jogo.aberto && root.tamanho >= 2: VerticalLayout { alignment: center; Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: jogo.sem-borda ? T.ok : T.aviso; } }
+        if jogo.novo: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                height: 22px; border-radius: 6px; background: T.amarelo; 
+                HorizontalLayout { padding-left: 8px; padding-right: 8px; Text { text: L.novo; font-size: 13px; font-weight: 600; color: #2e1f04; vertical-alignment: center; } }
+            }
+        }
+    }
+}
+
+// Titulo de grupo na lista: um clique recolhe ou mostra os jogos dele.
+component Cabeca inherits Rectangle {
+    in property <string> texto;
+    in property <bool> recolhido;
+    in property <bool> alvo; // um jogo esta sendo arrastado para ca
+    in property <bool> entrada; // um grupo arrastado entra acima deste
+    in property <bool> arrastavel;
+    callback arrastou(length, length);
+    callback largou(bool);
+    private property <bool> pego; private property <bool> andou;
+    private property <length> dx; private property <length> dy;
+    callback clicado();
+    callback menu(length, length);
+    height: 34px; border-radius: 8px;
+    background: root.alvo ? T.campo2 : a.has-hover ? T.campo : transparent;
+    border-width: root.alvo || f.has-focus ? 2px : 0px;
+    border-color: root.alvo ? T.ok : T.texto;
+    accessible-role: button;
+    accessible-label: root.texto;
+    accessible-expandable: true;
+    accessible-expanded: !root.recolhido;
+    accessible-action-default => { root.clicado(); }
+    f := FocusScope {
+        focus-on-click: false;
+        key-pressed(e) => {
+            if (e.text == "\n" || e.text == " ") { root.clicado(); return accept; }
+            return reject;
+        }
+    }
+    if root.entrada: Rectangle { y: -2px; height: 3px; border-radius: 1.5px; background: T.ok; }
+    a := TouchArea {
+        mouse-cursor: root.pego && root.andou ? grabbing : pointer;
+        clicked => { if (!root.andou) { root.clicado(); } }
+        pointer-event(e) => {
+            if (e.button == PointerEventButton.right && e.kind == PointerEventKind.up) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+            if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { root.pego = true; root.andou = false; root.dx = self.mouse-x; root.dy = self.mouse-y; }
+            if (root.pego && (e.kind == PointerEventKind.cancel || (e.kind == PointerEventKind.up && e.button == PointerEventButton.left))) {
+                root.pego = false;
+                if (root.andou) { root.largou(e.kind == PointerEventKind.up); }
+            }
+        }
+        moved => {
+            if (root.pego && root.arrastavel && (abs(self.mouse-x - root.dx) > 6px || abs(self.mouse-y - root.dy) > 6px)) { root.andou = true; }
+            if (root.pego && root.andou) { root.arrastou(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px; padding-right: 12px; spacing: 8px;
+        Text { text: root.texto; font-size: 13px; font-weight: 600; color: T.texto; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        Text { text: root.recolhido ? "+" : "−"; font-size: 16px; color: T.fraco; vertical-alignment: center; }
+    }
+}
+
+component Campo inherits Rectangle {
+    in-out property <string> texto <=> t.text;
+    in property <string> dica;
+    callback aceito();
+    callback cancelado();
+    height: 42px; border-radius: 9px; min-width: 120px; horizontal-stretch: 1; vertical-stretch: 0;
+    background: T.trilho;
+    border-width: t.has-focus ? 2px : 1px; border-color: t.has-focus ? T.ok : T.risco;
+    clip: true;
+    public function comecar() { t.focus(); t.select-all(); }
+    t := TextInput {
+        x: 12px; width: parent.width - 24px; height: 100%;
+        font-size: 14px; color: T.texto; vertical-alignment: center; single-line: true;
+        selection-background-color: T.ok; selection-foreground-color: T.no-ok;
+        accessible-role: text-input; accessible-label: root.dica;
+        accepted => { root.aceito(); }
+        key-pressed(e) => { if (e.text == Key.Escape) { root.cancelado(); return accept; } return reject; }
+    }
+    if t.text == "": Text { x: 12px; height: 100%; text: root.dica; font-size: 14px; color: T.fraco; vertical-alignment: center; }
+}
+
+component Numero inherits Rectangle {
+    in-out property <string> texto <=> t.text;
+    in property <string> dica;
+    callback aceito();
+    callback cancelado();
+    callback editado();
+    height: 100%;
+    public function comecar() { t.focus(); t.select-all(); }
+    t := TextInput {
+        width: 100%; height: 100%; input-type: number; single-line: true;
+        horizontal-alignment: center; vertical-alignment: center;
+        font-size: 14px; font-weight: 600; color: T.texto;
+        selection-background-color: T.ok; selection-foreground-color: T.no-ok;
+        accessible-role: text-input; accessible-label: root.dica;
+        edited => { root.editado(); }
+        accepted => { root.aceito(); }
+        key-pressed(e) => { if (e.text == Key.Escape) { root.cancelado(); return accept; } return reject; }
+    }
+    if t.text == "": Text { width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center; text: root.dica; font-size: 13px; color: T.fraco; overflow: elide; }
+}
+
+// Medidas prontas, as da pessoa e o "+ Outro", que vira o campo para digitar.
+component Medidas inherits Rectangle {
+    in property <[Medida]> medidas;
+    in property <int> larg; in property <int> alt; // do monitor
+    in property <string> limite;
+    in property <bool> ocupado;
+    in property <string> jogo;
+    callback escolher(int, int);
+    callback guardar(int, int);
+    callback remover(int, int);
+    private property <bool> aberto; private property <bool> fora;
+    private property <bool> altura-propria; // a pessoa digitou a altura: para de sugerir
+    private property <int> cols: max(2, floor((self.width + 8px) / 136px));
+    private property <int> n: root.medidas.length;
+    private property <int> lugar: root.aberto && mod(root.n, root.cols) + 2 > root.cols ? (floor(root.n / root.cols) + 1) * root.cols : root.n;
+    private property <int> rl; private property <int> ra; private property <length> tx; private property <length> ty;
+    changed jogo => { root.aberto = false; root.fora = false; }
+    private property <bool> ja-aberto; // antes do clique: o proprio "+ Outro" nao conta como clique fora
+    private property <int> apertou: Clique.apertou;
+    changed apertou => { root.ja-aberto = root.aberto; }
+    height: (floor(root.lugar / root.cols) + 1) * 44px - 8px + (root.fora ? 26px : 0px);
+    for m[i] in root.medidas: Botao {
+        x: mod(i, root.cols) * 136px; y: floor(i / root.cols) * 44px; width: 128px; height: 36px;
+        texto: m.solta ? m.nome + "  +" : m.nome; principal: m.atual && !m.solta; contorno: m.solta; ligado: !root.ocupado;
+        clicado => { if (m.solta) { root.guardar(m.l, m.a); } else { root.escolher(m.l, m.a); } }
+        direito(x, y) => { if (m.minha) { root.rl = m.l; root.ra = m.a; root.tx = min(self.x + x, root.width - 150px); root.ty = self.y + y; tira.show(); } }
+    }
+    if !root.aberto: Botao {
+        x: mod(root.n, root.cols) * 136px; y: floor(root.n / root.cols) * 44px; width: max(128px, self.min-width); height: 36px;
+        discreto: true; texto: L.outro; ligado: !root.ocupado; clicado => { root.aberto = true; }
+    }
+    if root.aberto: Rectangle {
+        x: mod(root.lugar, root.cols) * 136px; y: floor(root.lugar / root.cols) * 44px; width: 264px; height: 36px;
+        border-radius: 9px; background: T.trilho; border-width: 2px; border-color: root.fora ? T.erro : T.ok;
+        function feito() {
+            root.fora = !cl.texto.is-float() || !ca.texto.is-float() || cl.texto.to-float() < 640 || ca.texto.to-float() < 360 || cl.texto.to-float() > root.larg || ca.texto.to-float() > root.alt;
+            if (!root.fora) {
+                root.rl = cl.texto.to-float(); root.ra = ca.texto.to-float();
+                root.guardar(root.rl, root.ra); root.escolher(root.rl, root.ra);
+                root.aberto = false;
+            }
+        }
+        function fechar() { root.fora = false; root.aberto = false; }
+        campo := Rectangle { }
+        private property <int> soltou: Clique.soltou;
+        changed soltou => {
+            if (root.ja-aberto && cl.texto == "" && ca.texto == "" && (Clique.x < campo.absolute-position.x || Clique.y < campo.absolute-position.y || Clique.x > campo.absolute-position.x + campo.width || Clique.y > campo.absolute-position.y + campo.height)) { fechar(); }
+        }
+        HorizontalLayout {
+            padding: 4px; padding-left: 8px; spacing: 4px;
+            cl := Numero {
+                horizontal-stretch: 1; dica: L.largura;
+                init => { root.altura-propria = false; self.comecar(); }
+                editado => { root.fora = false; if (!root.altura-propria) { ca.texto = self.texto.is-float() ? round(self.texto.to-float() * root.alt / root.larg) : ""; } }
+                aceito => { feito(); } cancelado => { fechar(); }
+            }
+            Text { text: "x"; font-size: 14px; color: T.fraco; vertical-alignment: center; }
+            ca := Numero {
+                horizontal-stretch: 1; dica: L.altura;
+                editado => { root.fora = false; root.altura-propria = self.texto != ""; }
+                aceito => { feito(); } cancelado => { fechar(); }
+            }
+            Botao { height: 28px; min-width: 44px; principal: true; texto: "OK"; clicado => { feito(); } }
+        }
+    }
+    if root.fora: Text { x: 0; y: root.height - 22px; height: 22px; text: root.limite; font-size: 13px; color: T.erro; vertical-alignment: center; }
+    tira := PopupWindow {
+        x: root.tx; y: root.ty; width: 150px; height: 50px;
+        Rectangle {
+            background: T.lado; border-radius: 10px; border-width: 1px; border-color: T.risco;
+            Botao { x: 6px; y: 6px; width: parent.width - 12px; height: 38px; esquerda: true; discreto: true; texto: L.limpar; clicado => { root.remover(root.rl, root.ra); tira.close(); } }
+        }
+    }
+}
+
+// Desenho dos monitores com a janela do jogo na posicao real. Tudo em fracao da area de trabalho inteira.
+component Monitor inherits Rectangle {
+    in property <Detalhe> d;
+    in property <[Tela]> telas;
+    in property <bool> ocupado;
+    callback mover(float, float, bool); // canto da janela; verdadeiro ao soltar
+    callback esticar(float, float);     // tamanho novo, ao soltar
+    pure callback encaixar(float, float, float, float) -> Ponto;
+    pure callback medir(float, float, float, float) -> Ponto;
+    pure callback rotulo(float, float) -> string;
+    in property <[Vizinho]> vizinhos;
+    in property <int> quantos;
+    in property <string> mostrar-todos;
+    in property <bool> todos;
+    in property <int> divisao;
+    in property <bool> largo;
+    in property <bool> tem-antes;
+    callback alternar();
+    callback organizar(int);
+    callback desfazer();
+    callback selecionar(string);
+    callback trocar(string);
+    pure callback alvo-troca(float, float) -> int;
+    private property <int> alvo: -1;
+    private property <length> rodape: root.quantos < 2 ? 0px : root.todos ? 88px : 46px;
+    out property <length> altura: 230px + root.rodape;
+    private property <int> gesto; // 0 nada, 1 movendo, 2 esticando
+    private property <bool> andou; // um clique parado nao move nada
+    private property <bool> local; // vale o que esta sendo arrastado, e nao o lido do jogo
+    private property <float> lx; private property <float> ly;
+    private property <float> lw; private property <float> lh;
+    private property <length> pegax; private property <length> pegay;
+    private property <length> px; private property <length> py;
+    Timer { interval: 700ms; running: root.local && root.gesto == 0 && !root.ocupado; triggered => { root.local = false; } }
+    private property <length> larg: min(self.width - 52px, (self.height - root.rodape - 62px) * d.proporcao);
+    private property <bool> borda: d.aberto && !d.sem-borda;
+    function comecar(g: int, x: length, y: length) {
+        root.lx = d.mx; root.ly = d.my; root.lw = d.mw; root.lh = d.mh;
+        root.pegax = x - (g == 1 ? jan.x : jan.x + jan.width);
+        root.pegay = y - (g == 1 ? jan.y : jan.y + jan.height);
+        root.andou = false; root.local = true; root.gesto = g;
+    }
+    // Outro jogo: fica selecionado e ja pode ser arrastado no mesmo gesto.
+    function pegar(v: Vizinho, x: length, y: length) {
+        root.lx = v.x; root.ly = v.y; root.lw = v.w; root.lh = v.h;
+        root.pegax = x - area.width * v.x; root.pegay = y - area.height * v.y;
+        root.andou = false; root.local = true; root.gesto = 1;
+        root.selecionar(v.chave);
+    }
+    function andar(x: length, y: length) {
+        if (root.gesto == 1 && !root.andou && abs(x - root.pegax - area.width * root.lx) < 4px && abs(y - root.pegay - area.height * root.ly) < 4px) { return; }
+        root.andou = true;
+        if (root.gesto == 1) {
+            root.lx = root.encaixar((x - root.pegax) / area.width, (y - root.pegay) / area.height, root.lw, root.lh).x;
+            root.ly = root.encaixar((x - root.pegax) / area.width, (y - root.pegay) / area.height, root.lw, root.lh).y;
+            root.mover(root.lx, root.ly, false);
+            root.alvo = root.todos ? root.alvo-troca(x / area.width, y / area.height) : -1;
+        } else if (root.gesto == 2) {
+            root.px = x - root.pegax; root.py = y - root.pegay;
+            root.lw = root.medir(root.lx, root.ly, root.px / area.width - root.lx, root.py / area.height - root.ly).x;
+            root.lh = root.medir(root.lx, root.ly, root.px / area.width - root.lx, root.py / area.height - root.ly).y;
+        }
+    }
+    function soltar() {
+        if (root.gesto == 1) {
+            root.gesto = 0;
+            if (!root.andou) { }
+            else if (root.alvo >= 0) { root.trocar(root.vizinhos[root.alvo].chave); }
+            else { root.mover(root.lx, root.ly, true); }
+            root.alvo = -1;
+        }
+        else if (root.gesto == 2) { root.gesto = 0; root.esticar(root.lw, root.lh); }
+    }
+    background: T.lado;
+    border-radius: 14px;
+    clip: true;
+    area := Rectangle {
+        x: (parent.width - self.width) / 2; y: 18px;
+        width: root.larg; height: self.width / d.proporcao;
+        for t in root.telas: Rectangle {
+            x: area.width * t.x - 6px; y: area.height * t.y - 6px; width: area.width * t.w + 12px; height: area.height * t.h + 12px;
+            border-radius: 8px; background: T.campo2;
+        }
+        for t in root.telas: Rectangle {
+            private property <length> sobra: root.telas.length > 1 ? -1px : 3px;
+            x: area.width * t.x - sobra; y: area.height * t.y - sobra; width: area.width * t.w + 2 * sobra; height: area.height * t.h + 2 * sobra;
+            border-radius: 5px; background: root.d.escurecer ? #000000 : #14171b;
+            if root.telas.length > 1: Text { x: 10px; y: 6px; text: t.nome; font-size: 14px; font-weight: 600; color: #a9b0bd; }
+        }
+        if root.todos: Rectangle {
+            clip: true;
+            for v[i] in root.vizinhos: Rectangle {
+                x: area.width * v.x; y: area.height * v.y; width: area.width * v.w; height: area.height * v.h;
+                background: v.borda ? #4a4031 : root.alvo == i ? #4a5160 : #363b47;
+                border-width: root.alvo == i ? 2px : 1px; border-color: root.alvo == i ? T.na-tela : v.borda ? T.amarelo : #6b7280;
+                accessible-role: button; accessible-label: v.nome; accessible-action-default => { root.selecionar(v.chave); }
+                Icone { lado: min(48px, min(parent.height, parent.width) * 0.42); imagem: v.icone; tem: v.tem-icone; inicial: v.inicial; }
+            }
+        }
+        if root.todos: Rectangle {
+            for v in root.vizinhos: TouchArea {
+                private property <bool> meu; // este e o que comecou o arraste
+                x: self.meu ? 0px : area.width * v.x; y: self.meu ? 0px : area.height * v.y;
+                width: self.meu ? area.width : area.width * v.w; height: self.meu ? area.height : area.height * v.h;
+                enabled: !root.ocupado; mouse-cursor: self.meu ? grabbing : grab;
+                pointer-event(e) => {
+                    if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) {
+                        root.pegar(v, self.x + self.mouse-x, self.y + self.mouse-y); self.meu = true;
+                    } else if (self.meu && (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel)) { self.meu = false; root.soltar(); }
+                }
+                moved => { if (self.meu) { root.andar(self.x + self.mouse-x, self.y + self.mouse-y); } }
+            }
+        }
+        corte := Rectangle {
+            clip: true;
+            jan := Rectangle {
+                x: area.width * (root.local ? root.lx : d.mx);
+                y: area.height * (root.local ? root.ly : d.my);
+                width: area.width * (root.local ? root.lw : d.mw);
+                height: area.height * (root.local ? root.lh : d.mh);
+                animate x, y, width, height { duration: root.local ? 0ms : 320ms; easing: ease-in-out; }
+                background: root.d.aberto ? (root.borda ? #4a4031 : #1f4f40) : #2a2e37;
+                animate background { duration: 320ms; }
+                border-radius: root.borda ? 4px : 0px;
+                clip: true;
+                opacity: root.alvo >= 0 ? 0.55 : 1; // deixa ver com quem vai trocar
+                border-width: root.borda || root.todos ? 2px : 0px;
+                border-color: root.borda ? T.amarelo : #56d9ab;
+                barra := Rectangle {
+                    y: 0; height: root.borda ? 16px : 0px; background: T.amarelo;
+                    animate height { duration: 320ms; easing: ease-in-out; }
+                    clip: true;
+                    HorizontalLayout {
+                        alignment: end; spacing: 5px; padding-right: 7px; padding-top: 5px; padding-bottom: 5px;
+                        for _ in 3: Rectangle { width: 6px; height: 6px; background: #2e1f04; border-radius: 1px; }
+                    }
+                }
+                Icone {
+                    lado: min(48px, parent.height * 0.42);
+                    y: (parent.height + barra.height - self.height) / 2;
+                    imagem: d.icone; tem: d.tem-icone; inicial: d.inicial;
+                    opacity: d.aberto ? 1 : 0.5;
+                }
+                if (d.movivel && pega.has-hover) || root.gesto != 0: Rectangle { border-width: 2px; border-color: T.na-tela; border-radius: jan.border-radius; }
+                if d.esticavel: Rectangle { x: parent.width - 16px; y: parent.height - 5px; width: 13px; height: 2px; background: T.na-tela; }
+                if d.esticavel: Rectangle { x: parent.width - 5px; y: parent.height - 16px; width: 2px; height: 13px; background: T.na-tela; }
+            }
+        }
+        // Durante o gesto a area sensivel vira o desenho todo, para nao andar junto com a janela.
+        pega := TouchArea {
+            x: root.gesto == 1 ? 0px : jan.x; y: root.gesto == 1 ? 0px : jan.y;
+            width: root.gesto == 1 ? area.width : jan.width; height: root.gesto == 1 ? area.height : jan.height;
+            enabled: root.d.movivel && !root.ocupado;
+            mouse-cursor: root.gesto == 1 ? grabbing : grab;
+            pointer-event(e) => {
+                if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { root.comecar(1, self.x + self.mouse-x, self.y + self.mouse-y); }
+                else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { root.soltar(); }
+            }
+            moved => { root.andar(self.x + self.mouse-x, self.y + self.mouse-y); }
+        }
+        canto := TouchArea {
+            x: root.gesto == 2 ? 0px : jan.x + jan.width - 20px; y: root.gesto == 2 ? 0px : jan.y + jan.height - 20px;
+            width: root.gesto == 2 ? area.width : 28px; height: root.gesto == 2 ? area.height : 28px;
+            enabled: root.d.esticavel && !root.ocupado;
+            mouse-cursor: nwse-resize;
+            pointer-event(e) => {
+                if (e.button == PointerEventButton.left && e.kind == PointerEventKind.down) { root.comecar(2, self.x + self.mouse-x, self.y + self.mouse-y); }
+                else if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) { root.soltar(); }
+            }
+            moved => { root.andar(self.x + self.mouse-x, self.y + self.mouse-y); }
+        }
+    }
+    Text {
+        x: 0; width: 100%; y: parent.height - root.rodape - 31px; height: 20px;
+        horizontal-alignment: center; vertical-alignment: center;
+        font-size: 13px; color: root.gesto == 2 ? T.texto : T.fraco; text: root.gesto == 2 ? root.rotulo(root.lw, root.lh) : d.tela; overflow: elide;
+    }
+    if root.quantos > 1: HorizontalLayout {
+        x: 0; width: 100%; y: root.height - root.rodape; height: 34px; alignment: center;
+        Botao { height: 34px; texto: root.mostrar-todos; principal: root.todos; ligado: !root.ocupado; clicado => { root.alternar(); } }
+    }
+    if root.quantos > 1 && root.todos: HorizontalLayout {
+        x: 0; width: 100%; y: root.height - root.rodape + 40px; height: 34px; alignment: center; spacing: 6px;
+        for o[i] in [L.lado_a_lado, L.um_grande]: Botao { height: 34px; texto: o; contorno: root.divisao == i; ligado: !root.ocupado; clicado => { root.organizar(i); } }
+        if root.quantos > 2: Botao { height: 34px; texto: L.grade; contorno: root.divisao == 2; ligado: !root.ocupado; clicado => { root.organizar(2); } }
+        Botao { height: 34px; texto: "16:9"; contorno: root.largo && root.divisao >= 0; ligado: !root.ocupado; clicado => { root.organizar(3); } }
+        if root.tem-antes: Botao { height: 34px; discreto: true; texto: L.desfazer; ligado: !root.ocupado; clicado => { root.desfazer(); } }
+    }
+}
+
+component Opcao inherits Rectangle {
+    in property <string> titulo;
+    in property <string> dica;
+    height: 58px;
+    HorizontalLayout {
+        padding-left: 18px; padding-right: 16px; spacing: 16px;
+        VerticalLayout {
+            alignment: center; spacing: 1px; horizontal-stretch: 1;
+            Text { text: root.titulo; font-size: 14px; font-weight: 600; color: T.texto; overflow: elide; }
+            if root.dica != "": Text { text: root.dica; font-size: 13px; color: T.fraco; overflow: elide; }
+        }
+        VerticalLayout { alignment: center; horizontal-stretch: 0; @children }
+    }
+}
+component Risco inherits Rectangle { height: 1px; background: T.campo2; vertical-stretch: 0; }
+
+// Segundos: botoes para o ajuste fino, e um clique no numero abre para digitar.
+component Contador inherits Rectangle {
+    in property <int> valor;
+    in property <int> maximo: 120;
+    in property <string> dono; // trocou de jogo: fecha sem mudar
+    callback mudou(int);
+    private property <bool> aberto; private property <bool> ja-aberto;
+    private property <int> apertou: Clique.apertou;
+    changed apertou => { root.ja-aberto = root.aberto; }
+    changed dono => { root.aberto = false; }
+    width: 132px; height: 38px; border-radius: 9px; background: T.trilho;
+    border-width: root.aberto ? 2px : 0px; border-color: T.ok;
+    HorizontalLayout {
+        padding: 3px;
+        Botao { texto: "−"; discreto: true; min-width: 36px; max-width: 36px; height: 32px; ligado: root.valor > 0 && !root.aberto; clicado => { root.mudou(root.valor - 1); } }
+        Rectangle {
+            horizontal-stretch: 1;
+            if !root.aberto: Rectangle {
+                border-radius: 7px; background: n.has-hover ? T.campo : transparent;
+                accessible-role: button; accessible-label: root.valor + " s"; accessible-action-default => { root.aberto = true; }
+                Text { text: root.valor + " s"; color: T.texto; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                n := TouchArea { mouse-cursor: text; clicked => { root.aberto = true; } }
+            }
+            if root.aberto: c := Numero {
+                width: 100%; height: 100%; dica: root.valor + " s";
+                private property <int> soltou: Clique.soltou;
+                function feito() { if (self.texto.is-float()) { root.mudou(min(self.texto.to-float(), root.maximo)); } root.aberto = false; }
+                changed soltou => {
+                    if (root.ja-aberto && (Clique.x < self.absolute-position.x || Clique.y < self.absolute-position.y || Clique.x > self.absolute-position.x + self.width || Clique.y > self.absolute-position.y + self.height)) { self.feito(); }
+                }
+                init => { self.texto = root.valor; self.comecar(); }
+                aceito => { self.feito(); } cancelado => { root.aberto = false; }
+            }
+        }
+        Botao { texto: "+"; discreto: true; min-width: 36px; max-width: 36px; height: 32px; ligado: root.valor < root.maximo && !root.aberto; clicado => { root.mudou(root.valor + 1); } }
+    }
+}
+
+export component App inherits Window {
+    title: "Janelo";
+    icon: @image-url("icone.png");
+    preferred-width: 1000px; preferred-height: 790px;
+    min-width: 860px; min-height: 600px;
+    background: T.fundo;
+    default-font-family: root.fonte;
+    in property <string> fonte: "Figtree";
+    in property <[ItemIdioma]> idiomas;
+    in property <int> idioma; // 0 = igual ao Windows
+    in property <string> versao;
+    in property <string> idioma-atual;
+    in property <bool> tem-codigo;
+    in property <bool> tem-doacao;
+    in property <string> email;
+    callback abrir-email();
+    in property <int> tema; // 0 = igual ao Windows, 1 claro, 2 escuro
+    in property <int> ordem; // 0 recentes, 1 nome, 2 grupos
+    in property <[string]> grupos;
+    private property <[string]> ordens: [L.recentes, L.nome, L.grupos];
+    private property <int> cartao; // 0 nada, 1 renomear, 2 grupo
+    private property <string> chave-atual: root.d.chave;
+    changed chave-atual => { root.cartao = 0; }
+    in property <int> tamanho;
+    private property <length> alt-jogo: root.tamanho == 0 ? 60px : root.tamanho == 1 ? 78px : root.tamanho == 2 ? 40px : 32px;
+    // Menu do botao direito na lista e o grupo em que ele foi aberto.
+    private property <length> menu-x; private property <length> menu-y; private property <string> menu-grupo;
+    private property <length> menu-alt: root.menu-grupo == "" ? 211px : 312px;
+    // Campo de nome na lista: 0 fechado, 1 grupo novo, 2 renomear o grupo.
+    private property <int> campo-grupo; private property <string> grupo-antigo;
+    // Jogo sendo arrastado para um grupo.
+    private property <string> arr-chave; private property <string> arr-nome; private property <bool> arr-grupo;
+    private property <length> arr-x; private property <length> arr-y; private property <int> arr-alvo: -1;
+    private property <int> quantos: root.abertos.length * 1000 + root.fechados.length;
+    changed quantos => { root.arr-chave = ""; root.arr-alvo = -1; }
+    callback novo-grupo(string);
+    callback mudar-grupo(string, string);
+    callback mudar-linhas(int);
+    callback mover-grupo(string, string);
+    pure callback destino(string, int) -> int;
+    pure callback grupo-em(float, float, float) -> int;
+    in property <string> medida-limite;
+    in property <[Vizinho]> vizinhos;
+    in property <int> quantos-na-tela;
+    in property <string> mostrar-todos;
+    in property <bool> todos;
+    in property <int> divisao: -1;
+    in property <bool> largo;
+    in property <bool> tem-antes;
+    callback alternar-todos();
+    callback organizar(int); // 0 lado a lado, 1 um grande, 2 grade, 3 liga e desliga o 16:9
+    callback desfazer();
+    callback trocar-com(string);
+    pure callback alvo-troca(float, float) -> int;
+    callback guardar-medida(int, int);
+    callback remover-medida(int, int);
+    callback mudar-tema(int);
+    callback mudar-ordem(int);
+    callback recolher(string);
+    callback renomear(string, string);
+    callback agrupar(string, string);
+    callback limpar-atalho(int);
+    public function pintar(claro: bool) { T.claro = claro; Palette.color-scheme = claro ? ColorScheme.light : ColorScheme.dark; }
+    callback mudar-idioma(int);
+    callback abrir-codigo();
+    callback abrir-doacao();
+    default-font-size: 14px;
+
+    in property <[Jogo]> abertos;
+    in property <[Jogo]> fechados;
+    in property <[Janela]> janelas;
+    in property <Detalhe> d;
+    in property <bool> tem-jogo;
+    in property <string> mensagem;
+    in property <int> tipo-mensagem; // 0 nada, 1 ok, 2 erro, 3 erro que pede administrador
+    in property <bool> ocupado;
+    in property <[string]> monitores;
+    in property <[Tela]> telas;
+    in property <[Medida]> medidas;
+    private property <int> aba;
+    in-out property <int> pagina; // 0 jogo, 1 escolher janela, 2 configuracoes
+
+    in property <bool> cfg-iniciar;
+    in property <bool> cfg-bandeja;
+    in property <bool> cfg-avisar;
+    in property <int> cfg-ignorados;
+    in property <string> ignorados-texto;
+    in property <[string]> atalhos;
+    in property <string> atalho-prender;
+    in property <string> aviso-atalho;
+    in-out property <int> gravando: -1;
+    // Durante a gravacao os atalhos ficam soltos, senao uma combinacao ja usada agiria em vez de ser gravada.
+    callback ouvindo(bool);
+    changed gravando => { root.ouvindo(root.gravando >= 0); }
+    changed pagina => { root.gravando = -1; }
+    private property <[string]> nomes-atalho: [L.a_tirar, L.realinhar, L.devolver, L.a_prender, L.a_escurecer];
+
+    callback selecionar(string);
+    callback tirar(bool);
+    callback devolver();
+    callback realinhar();
+    callback mover(float, float, bool);
+    callback esticar(float, float);
+    callback centralizar();
+    pure callback encaixar(float, float, float, float) -> Ponto;
+    pure callback medir(float, float, float, float) -> Ponto;
+    pure callback rotulo(float, float) -> string;
+    callback mudar-auto(bool);
+    callback mudar-tamanho(int);
+    callback mudar-medida(int, int);
+    callback mudar-prender(bool);
+    callback mudar-escurecer(bool);
+    callback mudar-silenciar(bool);
+    callback mudar-forte(bool);
+    callback mudar-monitor(int);
+    callback mudar-espera(int);
+    callback remover();
+    callback ignorar();
+    callback adicionar(string);
+    callback administrador();
+    callback mudar-iniciar(bool);
+    callback mudar-bandeja(bool);
+    callback mudar-avisar(bool);
+    callback limpar-ignorados();
+    callback gravar-atalho(int, string, bool, bool, bool);
+
+    HorizontalLayout {
+        // ---------- lista ----------
+        painel := Rectangle {
+            width: 300px;
+            background: T.lado;
+            function abrir-menu(x: length, y: length, g: string) {
+                root.menu-grupo = g;
+                root.menu-x = min(x, painel.width - 222px); root.menu-y = min(y, painel.height - root.menu-alt - 8px);
+                opcoes.show();
+            }
+            function arrastar(k: string, n: string, g: bool, x: length, y: length) {
+                root.arr-chave = k; root.arr-nome = n; root.arr-grupo = g; root.arr-x = x; root.arr-y = y; painel.mirar();
+            }
+            function mirar() { root.arr-alvo = root.arr-y < rola.absolute-position.y || root.arr-y > rola.absolute-position.y + rola.height || root.arr-x > painel.width ? -1 : root.grupo-em((root.arr-y - salvos.absolute-position.y) / 1px, root.alt-jogo / 1px, 34); if (root.arr-grupo) { root.arr-alvo = root.destino(root.arr-chave, root.arr-alvo); } }
+            function largar(vale: bool) {
+                if (vale && root.arr-alvo >= 0 && root.arr-chave != "") {
+                    if (root.arr-grupo) { root.mover-grupo(root.arr-chave, root.fechados[root.arr-alvo].chave); } else { root.agrupar(root.arr-chave, root.fechados[root.arr-alvo].chave); }
+                }
+                root.arr-chave = ""; root.arr-alvo = -1;
+            }
+            // Perto da borda de cima ou de baixo, a lista rola sozinha durante o arraste.
+            Timer {
+                interval: 16ms; running: root.arr-chave != "" && lista.preferred-height > rola.height;
+                triggered => {
+                    if (root.arr-y < rola.absolute-position.y + 36px) { rola.content-y = min(0px, rola.content-y + 6px); painel.mirar(); }
+                    else if (root.arr-y > rola.absolute-position.y + rola.height - 36px) { rola.content-y = max(rola.height - rola.content-height, rola.content-y - 6px); painel.mirar(); }
+                }
+            }
+            VerticalLayout {
+                padding: 12px; padding-top: 16px; spacing: 8px;
+                rola := Flickable {
+            mouse-drag-pan-enabled: false; // senao a rolagem rouba o arraste do desenho
+                    vertical-stretch: 1;
+                    interactive: root.ordem != 2;
+                    content-height: max(self.height, lista.preferred-height);
+                    TouchArea {
+                        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.up) { painel.abrir-menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y, ""); } }
+                    }
+                    lista := VerticalLayout {
+                        width: parent.width;
+                        alignment: start; spacing: 2px;
+                        Text { text: L.abertos; font-size: 13px; color: T.fraco; height: 28px; vertical-alignment: center; }
+                        if root.abertos.length == 0: Rectangle {
+                            height: 56px;
+                            Text { x: 10px; width: parent.width - 20px; text: L.vazio; wrap: word-wrap; font-size: 13px; color: T.fraco; vertical-alignment: top; height: 100%; }
+                        }
+                        for j in root.abertos: LinhaJogo {
+                            height: root.alt-jogo; tamanho: root.tamanho; arrastavel: root.ordem == 2 && root.grupos.length > 0;
+                            jogo: j; marcado: root.pagina == 0 && root.tem-jogo && j.chave == root.d.chave;
+                            clicado => { root.pagina = 0; root.selecionar(j.chave); }
+                            menu(x, y) => { painel.abrir-menu(x, y, ""); }
+                            arrastou(x, y) => { painel.arrastar(j.chave, j.nome, false, x, y); }
+                            largou(vale) => { painel.largar(vale); }
+                        }
+                        if root.fechados.length > 0 || root.campo-grupo > 0: topo := HorizontalLayout {
+                            height: 44px; padding-top: 8px; padding-bottom: 4px;
+                            Text { text: L.salvos; font-size: 13px; color: T.fraco; vertical-alignment: center; horizontal-stretch: 1; }
+                            Botao { height: 32px; discreto: true; texto: root.ordens[root.ordem] + "  ↓"; clicado => { menu.show(); } }
+                            menu := PopupWindow {
+                                x: topo.width - self.width; y: 42px; width: 170px; height: 126px;
+                                Rectangle {
+                                    background: T.lado; border-radius: 10px; border-width: 1px; border-color: T.risco;
+                                    VerticalLayout {
+                                        padding: 6px; spacing: 0px;
+                                        for o[i] in root.ordens: Botao { height: 38px; esquerda: true; texto: o; discreto: i != root.ordem; clicado => { root.mudar-ordem(i); menu.close(); } }
+                                    }
+                                }
+                            }
+                        }
+                        if root.campo-grupo > 0: VerticalLayout {
+                            padding-bottom: 8px; spacing: 6px;
+                            private property <int> apertou: Clique.apertou; private property <int> soltou: Clique.soltou;
+                            private property <bool> ja-aberto;
+                            changed apertou => { self.ja-aberto = true; }
+                            changed soltou => {
+                                if (self.ja-aberto && cl.texto == "" && (Clique.x < self.absolute-position.x || Clique.y < self.absolute-position.y || Clique.x > self.absolute-position.x + self.width || Clique.y > self.absolute-position.y + self.height)) { root.campo-grupo = 0; }
+                            }
+                            cl := Campo {
+                                dica: L.novo_grupo;
+                                function feito() {
+                                    if (self.texto != "") {
+                                        if (root.campo-grupo == 2) { root.mudar-grupo(root.grupo-antigo, self.texto); } else { root.novo-grupo(self.texto); }
+                                        root.campo-grupo = 0;
+                                    }
+                                }
+                                property <string> qual: root.campo-grupo + root.grupo-antigo;
+                                function abrir() { self.texto = root.campo-grupo == 2 ? root.grupo-antigo : ""; self.comecar(); }
+                                changed qual => { self.abrir(); }
+                                init => { self.abrir(); }
+                                aceito => { self.feito(); }
+                                cancelado => { root.campo-grupo = 0; }
+                            }
+                            HorizontalLayout {
+                                alignment: end; spacing: 6px;
+                                Botao { height: 34px; discreto: true; texto: L.voltar; clicado => { root.campo-grupo = 0; } }
+                                Botao { height: 34px; principal: true; ligado: cl.texto != ""; texto: root.campo-grupo == 2 ? L.salvar : L.criar; clicado => { cl.feito(); } }
+                            }
+                        }
+                        if root.fechados.length > 0 && root.ordem == 2 && root.grupos.length == 0 && root.campo-grupo == 0: Rectangle {
+                            height: dg.preferred-height + 10px;
+                            dg := Text { x: 10px; y: 0; width: parent.width - 20px; text: L.grupos_dica; wrap: word-wrap; font-size: 13px; color: T.fraco; }
+                        }
+                        salvos := VerticalLayout {
+                            spacing: 2px;
+                            for j[i] in root.fechados: Rectangle {
+                                height: j.cabeca ? 34px : root.alt-jogo;
+                                if j.cabeca: Cabeca {
+                                    texto: j.nome; recolhido: j.recolhido; alvo: root.arr-chave != "" && !root.arr-grupo && root.arr-alvo == i;
+                                    entrada: root.arr-chave != "" && root.arr-grupo && root.arr-alvo == i; arrastavel: j.chave != "";
+                                    arrastou(x, y) => { painel.arrastar(j.chave, j.nome, true, x, y); }
+                                    largou(vale) => { painel.largar(vale); }
+                                    clicado => { root.recolher(j.chave); }
+                                    menu(x, y) => { painel.abrir-menu(x, y, j.chave); }
+                                }
+                                if !j.cabeca: LinhaJogo {
+                                    height: root.alt-jogo; tamanho: root.tamanho; arrastavel: root.ordem == 2 && root.grupos.length > 0;
+                                    jogo: j; marcado: root.pagina == 0 && root.tem-jogo && j.chave == root.d.chave;
+                                    clicado => { root.pagina = 0; root.selecionar(j.chave); }
+                                    menu(x, y) => { painel.abrir-menu(x, y, ""); }
+                                    arrastou(x, y) => { painel.arrastar(j.chave, j.nome, false, x, y); }
+                                    largou(vale) => { painel.largar(vale); }
+                                }
+                            }
+                        }
+                    }
+                }
+                Risco { }
+                Botao { esquerda: true; icone: @image-url("ic/busca.svg"); texto: L.nao_apareceu; discreto: root.pagina != 1; clicado => { root.pagina = root.pagina == 1 ? 0 : 1; } }
+                Botao { esquerda: true; icone: @image-url("ic/ajustes.svg"); texto: L.config; discreto: root.pagina != 2; clicado => { root.gravando = -1; root.pagina = root.pagina == 2 ? 0 : 2; } }
+                Botao { esquerda: true; icone: @image-url("ic/info.svg"); texto: L.sobre; discreto: root.pagina != 4; clicado => { root.pagina = root.pagina == 4 ? 0 : 4; } }
+            }
+            if root.arr-chave != "": Rectangle {
+                x: max(4px, min(root.arr-x + 12px, painel.width - self.width - 6px)); y: root.arr-y + 10px;
+                width: min(230px, na.preferred-width + 24px); height: 34px; border-radius: 9px;
+                background: T.campo2; border-width: 1px; border-color: root.arr-alvo >= 0 ? T.ok : T.risco;
+                na := Text { x: 12px; width: parent.width - 24px; height: 100%; text: root.arr-nome; font-size: 13px; font-weight: 600; color: T.texto; vertical-alignment: center; overflow: elide; }
+            }
+            opcoes := PopupWindow {
+                x: root.menu-x; y: root.menu-y; width: 214px; height: root.menu-alt;
+                Rectangle {
+                    background: T.lado; border-radius: 10px; border-width: 1px; border-color: T.risco;
+                    VerticalLayout {
+                        padding: 6px; spacing: 0px; alignment: start;
+                        if root.menu-grupo != "": HorizontalLayout { height: 25px; padding-left: 12px; padding-right: 12px; Text { text: root.menu-grupo; font-size: 13px; color: T.fraco; vertical-alignment: center; overflow: elide; } }
+                        if root.menu-grupo != "": Botao { height: 38px; esquerda: true; discreto: true; texto: L.renomear; clicado => { root.grupo-antigo = root.menu-grupo; root.campo-grupo = 2; opcoes.close(); } }
+                        if root.menu-grupo != "": Botao { height: 38px; esquerda: true; discreto: true; texto: L.limpar; clicado => { root.campo-grupo = 0; root.mudar-grupo(root.menu-grupo, ""); opcoes.close(); } }
+                        Botao { height: 38px; esquerda: true; discreto: true; texto: L.criar_grupo; clicado => { root.campo-grupo = 1; opcoes.close(); } }
+                        Rectangle { height: 9px; Rectangle { height: 1px; background: T.risco; } }
+                        for v in [1, 0, 2, 3]: Botao { height: 38px; esquerda: true; discreto: v != root.tamanho; texto: v == 1 ? L.icones_grandes : v == 0 ? L.icones_medios : v == 2 ? L.icones_pequenos : L.so_nomes; clicado => { root.mudar-linhas(v); opcoes.close(); } }
+                    }
+                }
+            }
+        }
+
+        // ---------- jogo ----------
+        if root.pagina == 0 && root.tem-jogo: Flickable {
+            mouse-drag-pan-enabled: false; // senao a rolagem rouba o arraste do desenho
+            horizontal-stretch: 1;
+            content-height: max(self.height, pj.preferred-height);
+            pj := VerticalLayout {
+                width: parent.width;
+                padding: 24px; spacing: 16px; alignment: start;
+                HorizontalLayout {
+                    height: 56px; spacing: 16px;
+                    Icone { lado: 56px; imagem: root.d.icone; tem: root.d.tem-icone; inicial: root.d.inicial; }
+                    VerticalLayout {
+                        alignment: center; spacing: 2px; horizontal-stretch: 1;
+                        Text { text: root.d.nome; font-size: 25px; font-weight: 700; color: T.texto; overflow: elide; }
+                        Text { text: root.tipo-mensagem == 1 ? root.d.linha + " · " + root.mensagem : root.d.linha; font-size: 14px; color: !root.d.aberto ? T.fraco : root.d.sem-borda ? T.ok : T.aviso; overflow: elide; }
+                    }
+                }
+                Monitor { height: self.altura; d: root.d; telas: root.telas; ocupado: root.ocupado;
+                    vizinhos: root.vizinhos; quantos: root.d.aberto ? root.quantos-na-tela : 0; mostrar-todos: root.mostrar-todos; todos: root.todos;
+                    divisao: root.divisao; largo: root.largo; tem-antes: root.tem-antes;
+                    alternar => { root.alternar-todos(); } organizar(i) => { root.organizar(i); } desfazer => { root.desfazer(); }
+                    selecionar(k) => { root.selecionar(k); } trocar(k) => { root.trocar-com(k); } alvo-troca(x, y) => { root.alvo-troca(x, y) }
+                    mover(x, y, fim) => { root.mover(x, y, fim); }
+                    esticar(l, a) => { root.esticar(l, a); }
+                    encaixar(x, y, l, a) => { root.encaixar(x, y, l, a) }
+                    medir(x, y, l, a) => { root.medir(x, y, l, a) }
+                    rotulo(l, a) => { root.rotulo(l, a) }
+                }
+                HorizontalLayout {
+                    spacing: 10px; height: 42px;
+                    if root.d.aberto && !root.d.sem-borda: Botao { principal: true; texto: root.ocupado ? L.aplicando : L.tirar; ligado: !root.ocupado; clicado => { root.tirar(false); } }
+                    if root.d.aberto && !root.d.sem-borda && !root.d.auto: Botao { texto: L.tirar_sempre; ligado: !root.ocupado; clicado => { root.tirar(true); } }
+                    if root.d.aberto && root.d.sem-borda: Botao { principal: true; texto: root.ocupado ? L.aplicando : L.realinhar; ligado: !root.ocupado; clicado => { root.realinhar(); } }
+                    if root.d.aberto && root.d.sem-borda: Botao { texto: L.devolver; ligado: !root.ocupado; clicado => { root.devolver(); } }
+                    if root.d.movivel && !root.d.centro && !root.todos: Botao { texto: L.centralizar; ligado: !root.ocupado; clicado => { root.centralizar(); } }
+                    if !root.d.aberto: Text { text: root.d.auto ? L.dica_auto : L.dica_abrir; color: T.fraco; vertical-alignment: center; }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if root.tipo-mensagem > 1: Rectangle {
+                    background: T.lado; border-radius: 10px;
+                    HorizontalLayout {
+                        padding: 12px; padding-left: 16px; spacing: 14px;
+                        Text { text: root.mensagem; wrap: word-wrap; color: T.erro; vertical-alignment: center; horizontal-stretch: 1; }
+                        if root.tipo-mensagem == 3: Botao { texto: L.reabrir_admin; clicado => { root.administrador(); } }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 10px;
+                    HorizontalLayout {
+                        alignment: start;
+                        Escolha { opcoes: [L.aba_janela, L.aba_mouse, L.aba_auto]; atual: root.aba; escolheu(i) => { root.aba = i; } }
+                    }
+                    Rectangle {
+                        background: T.lado; border-radius: 14px;
+                        VerticalLayout {
+                            padding-top: 4px; padding-bottom: 4px;
+                            if root.aba == 0 && !root.todos: Opcao { titulo: L.tamanho; dica: root.d.tamanho == 0 ? L.tam_tela : root.d.tamanho == 1 ? L.tam_manter : root.d.medida; Escolha { opcoes: [L.tela_toda, L.manter, L.escolher]; atual: root.d.tamanho; escolheu(i) => { if (i != root.d.tamanho) { root.mudar-tamanho(i); } } } }
+                            if root.aba == 0 && root.d.tamanho == 2 && !root.todos: HorizontalLayout {
+                                padding-left: 18px; padding-right: 16px; padding-bottom: 12px;
+                                Medidas {
+                                    medidas: root.medidas; larg: root.d.larg; alt: root.d.alt; limite: root.medida-limite; ocupado: root.ocupado; jogo: root.d.chave;
+                                    escolher(l, a) => { root.mudar-medida(l, a); }
+                                    guardar(l, a) => { root.guardar-medida(l, a); }
+                                    remover(l, a) => { root.remover-medida(l, a); }
+                                }
+                            }
+                            if root.aba == 0 && root.monitores.length > 2: Risco { }
+                            if root.aba == 0 && root.monitores.length > 2: Opcao { titulo: L.monitor; dica: L.monitor_dica; Escolha { opcoes: root.monitores; atual: root.d.monitor; escolheu(i) => { root.mudar-monitor(i); } } }
+                            if root.aba == 0 && !root.todos: Risco { }
+                            if root.aba == 0: Opcao { titulo: L.escurecer; dica: L.escurecer_dica; Chave { rotulo: L.escurecer; ligado: root.d.escurecer; mudou(v) => { root.mudar-escurecer(v); } } }
+
+                            if root.aba == 1: Opcao { titulo: L.prender; dica: root.atalho-prender; Chave { rotulo: L.prender; ligado: root.d.prender; mudou(v) => { root.mudar-prender(v); } } }
+                            if root.aba == 1: Risco { }
+                            if root.aba == 1: Opcao { titulo: L.realinhar; dica: L.realinhar_dica; Escolha { opcoes: [L.normal, L.forte]; atual: root.d.forte ? 1 : 0; escolheu(i) => { root.mudar-forte(i == 1); } } }
+
+                            if root.aba == 2: Opcao { titulo: L.aplicar; dica: L.aplicar_dica; Chave { rotulo: L.aplicar; ligado: root.d.auto; mudou(v) => { root.mudar-auto(v); } } }
+                            if root.aba == 2 && root.d.auto: Risco { }
+                            if root.aba == 2 && root.d.auto: Opcao { titulo: L.esperar; dica: L.esperar_dica; Contador { valor: root.d.espera; dono: root.d.chave; mudou(v) => { root.mudar-espera(v); } } }
+                            if root.aba == 2: Risco { }
+                            if root.aba == 2: Opcao { titulo: L.silenciar; dica: L.silenciar_dica; Chave { rotulo: L.silenciar; ligado: root.d.silenciar; mudou(v) => { root.mudar-silenciar(v); } } }
+                        }
+                    }
+                }
+                if root.cartao == 1: Rectangle {
+                    background: T.lado; border-radius: 14px;
+                    HorizontalLayout {
+                        padding: 14px; spacing: 10px;
+                        cn := Campo {
+                            dica: L.nome;
+                            init => { self.texto = root.d.nome; self.comecar(); }
+                            aceito => { if (self.texto != "") { root.renomear(root.d.chave, self.texto); root.cartao = 0; } }
+                            cancelado => { root.cartao = 0; }
+                        }
+                        Botao { principal: true; texto: L.salvar; ligado: cn.texto != ""; clicado => { root.renomear(root.d.chave, cn.texto); root.cartao = 0; } }
+                    }
+                }
+                if root.cartao == 2: Rectangle {
+                    background: T.lado; border-radius: 14px;
+                    VerticalLayout {
+                        padding: 14px; spacing: 10px;
+                        if root.grupos.length > 0: GridLayout {
+                            spacing: 8px;
+                            for g[i] in root.grupos: Botao {
+                                row: floor(i / 3); col: mod(i, 3); height: 38px; horizontal-stretch: 1; min-width: 60px; clip: true;
+                                texto: g; principal: g == root.d.grupo; clicado => { root.agrupar(root.d.chave, g); root.cartao = 0; }
+                            }
+                        }
+                        HorizontalLayout {
+                            spacing: 10px;
+                            cg := Campo {
+                                dica: L.novo_grupo;
+                                init => { self.comecar(); }
+                                aceito => { if (self.texto != "") { root.agrupar(root.d.chave, self.texto); root.cartao = 0; } }
+                                cancelado => { root.cartao = 0; }
+                            }
+                            Botao { principal: true; texto: L.criar; ligado: cg.texto != ""; clicado => { root.agrupar(root.d.chave, cg.texto); root.cartao = 0; } }
+                            if root.d.grupo != "": Botao { texto: L.sem_grupo; clicado => { root.agrupar(root.d.chave, ""); root.cartao = 0; } }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: start; spacing: 4px;
+                    Botao { discreto: root.cartao != 1; texto: L.renomear; clicado => { root.cartao = root.cartao == 1 ? 0 : 1; } }
+                    Botao { discreto: root.cartao != 2; texto: root.d.grupo == "" ? L.grupo : L.grupo + ": " + root.d.grupo; clicado => { root.cartao = root.cartao == 2 ? 0 : 2; } }
+                    if root.d.salvo: Botao { discreto: true; texto: L.esquecer; clicado => { root.remover(); } }
+                    if root.d.aberto && !root.d.salvo: Botao { discreto: true; texto: L.nao_jogo; clicado => { root.ignorar(); } }
+                }
+            }
+        }
+
+        if root.pagina == 0 && !root.tem-jogo: Rectangle {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                alignment: center; spacing: 10px; padding: 40px;
+                HorizontalLayout { alignment: center; Rectangle {
+                    width: 200px; height: 120px; border-radius: 10px; border-width: 3px; border-color: T.campo2; background: #0f1114;
+                    property <bool> solto;
+                    Timer { interval: 900ms; running: !parent.solto; triggered => { parent.solto = true; } }
+                    Rectangle {
+                        width: parent.solto ? 194px : 110px; height: parent.solto ? 114px : 66px; border-radius: parent.solto ? 7px : 4px;
+                        background: parent.solto ? #1f4f40 : #4a4031; border-width: parent.solto ? 0px : 2px; border-color: T.amarelo;
+                        animate width, height, background, border-radius { duration: 450ms; easing: ease-in-out; }
+                        Rectangle { y: 0; height: parent.border-width > 0 ? 12px : 0px; background: T.amarelo; animate height { duration: 250ms; easing: ease-out; } }
+                        Image { source: @image-url("ic/controle.svg"); colorize: T.na-tela; width: parent.width * 0.27; height: self.width; y: (parent.height - self.height) / 2 + (parent.border-width > 0 ? 5px : 0px); }
+                    }
+                } }
+                Rectangle { height: 8px; }
+                Text { text: L.abra_titulo; font-size: 25px; font-weight: 700; color: T.texto; horizontal-alignment: center; wrap: word-wrap; }
+                Text { text: L.abra_texto; font-size: 15px; color: T.fraco; horizontal-alignment: center; wrap: word-wrap; }
+            }
+        }
+
+        // ---------- escolher janela ----------
+        if root.pagina == 1: VerticalLayout {
+            horizontal-stretch: 1; padding: 24px; spacing: 6px;
+            Text { text: L.qual_titulo; font-size: 25px; font-weight: 700; color: T.texto; }
+            Text { text: L.qual_texto; color: T.fraco; wrap: word-wrap; }
+            Rectangle { height: 8px; vertical-stretch: 0; }
+            if root.janelas.length == 0: Text { text: L.nenhum_programa; color: T.fraco; wrap: word-wrap; }
+            Flickable {
+            mouse-drag-pan-enabled: false; // senao a rolagem rouba o arraste do desenho
+                vertical-stretch: 1;
+                content-height: lj.preferred-height;
+                lj := VerticalLayout {
+                    width: parent.width; alignment: start; spacing: 6px;
+                    for j in root.janelas: Rectangle {
+                        height: 58px; background: T.lado; border-radius: 10px;
+                        HorizontalLayout {
+                            padding-left: 14px; padding-right: 10px; spacing: 14px;
+                            VerticalLayout { alignment: center; Icone { lado: 34px; imagem: j.icone; tem: j.tem-icone; inicial: j.inicial; } }
+                            Text { text: j.nome; font-weight: 600; color: T.texto; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                            VerticalLayout { alignment: center; Botao { height: 38px; texto: L.e_este; clicado => { root.adicionar(j.chave); root.pagina = 0; } } }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---------- configuracoes ----------
+        if root.pagina == 2: Flickable {
+            mouse-drag-pan-enabled: false; // senao a rolagem rouba o arraste do desenho
+            horizontal-stretch: 1;
+            content-height: max(self.height, pc.preferred-height);
+            pc := VerticalLayout {
+                width: parent.width; padding: 24px; spacing: 16px; alignment: start;
+                Text { text: L.config; font-size: 25px; font-weight: 700; color: T.texto; }
+                Rectangle {
+                    background: T.lado; border-radius: 14px;
+                    VerticalLayout {
+                        padding-top: 4px; padding-bottom: 4px;
+                        Opcao { titulo: L.idioma; dica: root.idioma == 0 ? L.idioma_auto : ""; Botao { height: 38px; fonte: root.idiomas[root.idioma].fonte; texto: root.idioma == 0 ? root.idioma-atual : root.idiomas[root.idioma].nome; clicado => { root.pagina = 3; } } }
+                        Risco { }
+                        Opcao { titulo: L.tema; Escolha { opcoes: [L.idioma_auto, L.claro, L.escuro]; atual: root.tema; escolheu(i) => { root.mudar-tema(i); } } }
+                        Risco { }
+                        Opcao { titulo: L.iniciar; dica: L.iniciar_dica; Chave { rotulo: L.iniciar; ligado: root.cfg-iniciar; mudou(v) => { root.mudar-iniciar(v); } } }
+                        Risco { }
+                        Opcao { titulo: L.continuar; dica: L.continuar_dica; Chave { rotulo: L.continuar; ligado: root.cfg-bandeja; mudou(v) => { root.mudar-bandeja(v); } } }
+                        Risco { }
+                        Opcao { titulo: L.avisar; dica: L.avisar_dica; Chave { rotulo: L.avisar; ligado: root.cfg-avisar; mudou(v) => { root.mudar-avisar(v); } } }
+                    }
+                }
+                Text { text: L.atalhos; font-size: 17px; font-weight: 700; color: T.texto; }
+                Rectangle {
+                    background: T.lado; border-radius: 14px;
+                    fs := FocusScope {
+                        changed has-focus => { if (!self.has-focus) { root.gravando = -1; } }
+                        key-pressed(e) => {
+                            if (root.gravando < 0) { return reject; }
+                            if (e.text == Key.Escape) { root.gravando = -1; return accept; }
+                            root.gravar-atalho(root.gravando, e.text, e.modifiers.control, e.modifiers.alt, e.modifiers.shift);
+                            return accept;
+                        }
+                    }
+                    VerticalLayout {
+                        padding-top: 4px; padding-bottom: 4px;
+                        for a[i] in root.atalhos: Opcao {
+                            titulo: root.nomes-atalho[i];
+                            dica: root.gravando == i ? L.aperte : a == "" ? L.sem_atalho : a;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                if a != "" && root.gravando != i: Botao { height: 38px; discreto: true; texto: L.limpar; clicado => { root.gravando = -1; root.limpar-atalho(i); } }
+                                Botao { height: 38px; texto: root.gravando == i ? L.ouvindo : a == "" ? L.escolher : L.trocar; principal: root.gravando == i; clicado => { root.gravando = i; fs.focus(); } }
+                            }
+                        }
+                    }
+                }
+                if root.aviso-atalho != "": Text { text: root.aviso-atalho; color: T.erro; wrap: word-wrap; }
+                if root.cfg-ignorados > 0: HorizontalLayout {
+                    spacing: 12px;
+                    Text { text: root.ignorados-texto; color: T.fraco; vertical-alignment: center; horizontal-stretch: 1; }
+                    Botao { texto: L.mostrar_de_novo; clicado => { root.limpar-ignorados(); } }
+                }
+            }
+        }
+
+        // ---------- idiomas ----------
+        if root.pagina == 3: VerticalLayout {
+            horizontal-stretch: 1; padding: 24px; spacing: 14px; alignment: start;
+            HorizontalLayout {
+                spacing: 14px; alignment: start;
+                Botao { texto: "←  " + L.voltar; clicado => { root.pagina = 2; } }
+                Text { text: L.idioma; font-size: 25px; font-weight: 700; color: T.texto; vertical-alignment: center; }
+            }
+            GridLayout {
+                spacing: 8px;
+                for x[i] in root.idiomas: Botao {
+                    row: floor(i / 2); col: mod(i, 2);
+                    horizontal-stretch: 1; esquerda: true; height: 46px;
+                    principal: i == root.idioma; fonte: x.fonte;
+                    texto: i == 0 ? L.idioma_auto : x.nome;
+                    clicado => { root.mudar-idioma(i); }
+                }
+            }
+        }
+
+        // ---------- sobre ----------
+        if root.pagina == 4: Flickable {
+            mouse-drag-pan-enabled: false; // senao a rolagem rouba o arraste do desenho
+            horizontal-stretch: 1;
+            content-height: max(self.height, ps.preferred-height);
+            ps := VerticalLayout {
+                width: parent.width; padding: 24px; spacing: 20px; alignment: start;
+                HorizontalLayout {
+                    spacing: 18px; alignment: start;
+                    Image { source: @image-url("icone.svg"); width: 72px; height: 72px; }
+                    VerticalLayout {
+                        alignment: center; spacing: 2px;
+                        Text { text: "Janelo"; font-size: 30px; font-weight: 700; color: T.texto; }
+                        Text { text: root.versao; font-size: 14px; color: T.fraco; }
+                    }
+                }
+                Text { text: L.sobre_texto; font-size: 16px; color: T.texto; wrap: word-wrap; }
+                Rectangle {
+                    background: T.lado; border-radius: 14px;
+                    VerticalLayout {
+                        padding: 18px; spacing: 12px;
+                        Text { text: L.livre; font-weight: 600; color: T.texto; wrap: word-wrap; }
+                        if root.tem-doacao: Text { text: L.doar_dica; color: T.fraco; wrap: word-wrap; }
+                        if root.tem-codigo || root.tem-doacao: HorizontalLayout {
+                            alignment: start; spacing: 10px;
+                            if root.tem-doacao: Botao { principal: true; icone: @image-url("ic/coracao.svg"); texto: L.doar; clicado => { root.abrir-doacao(); } }
+                            if root.tem-codigo: Botao { icone: @image-url("ic/codigo.svg"); texto: L.codigo; clicado => { root.abrir-codigo(); } }
+                        }
+                        if root.email != "": HorizontalLayout { alignment: start; Botao { height: 32px; discreto: true; icone: @image-url("ic/carta.svg"); texto: root.email; clicado => { root.abrir-email(); } } }
+                    }
+                }
+                Text { text: L.anticheat; font-size: 13px; color: T.fraco; wrap: word-wrap; }
+                HorizontalLayout { alignment: start; Rectangle { width: 124px; height: 110px; AboutSlint { x: -33px; width: 190px; height: 110px; } } }
+            }
+        }
+    }
+}

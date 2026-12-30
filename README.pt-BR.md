@@ -1,0 +1,81 @@
+<img src="ui/icone.png" width="96" alt="Ícone do Janelo">
+
+# Janelo
+
+**Jogos em janela, sem bordas.** O Janelo tira a borda dos jogos em janela e mantém o clique onde o mouse realmente está.
+
+[Read in English](README.md)
+
+![Tela principal do Janelo](docs/screenshot-pt-BR.png)
+
+## Por quê
+
+Quando um programa tira a borda, muitos jogos continuam calculando o mouse com o tamanho antigo da janela, e o clique cai no lugar errado. O Janelo faz o jogo perceber o tamanho novo e depois confere se a mudança ficou.
+
+## O que ele faz
+
+- Encontra os jogos abertos sozinho e mostra cada um só uma vez
+- Tira a borda, e devolve mesmo depois de reiniciar o app
+- Realinha o mouse, com um modo mais forte para jogos teimosos
+- Tela toda, mesmo tamanho de antes ou um tamanho à sua escolha
+- Move e redimensiona o jogo arrastando um desenho do seu monitor
+- Opções por jogo: aplicar ao abrir, prender o mouse, escurecer o resto da tela, silenciar ao sair
+- Jogos salvos por mais recentes, nome ou grupos seus
+- Vários jogos ao mesmo tempo: lado a lado, um grande ou em grade
+- Atalhos globais, todos opcionais
+- Tema claro e escuro
+- 16 idiomas
+
+![Vários jogos organizados em um monitor](docs/multi-pt-BR.png)
+
+## Instalar
+
+1. Baixe o `Janelo.zip` na página de [Releases](https://github.com/NoctisBr/Janelo/releases/latest) e extraia.
+2. Abra o `Janelo.exe`. Não precisa instalar nada.
+3. Abra o jogo em **modo janela** e clique em **Tirar a borda**.
+
+O arquivo ainda não tem assinatura, então o Windows pode avisar que o editor é desconhecido. Feito para Windows 11, 64 bits.
+
+## Jogos online e anti-cheat
+
+O Janelo só usa funções comuns de janela do Windows. Ele nunca lê nem altera a memória ou os arquivos do jogo. Mesmo assim, ninguém pode garantir como cada anti-cheat reage. Em jogos online, use por sua conta.
+
+## Ajuda e ideias
+
+Achou um problema ou tem uma sugestão? Abra uma [issue](https://github.com/NoctisBr/Janelo/issues), para a resposta ajudar outras pessoas também. Se preferir, escreva para janelo.app@gmail.com.
+
+## Apoie
+
+O Janelo é grátis e vai continuar assim. Se ele te ajudou e você quiser retribuir:
+
+**Pix** (chave aleatória, em nome de Sérgio Marçoli Jr)
+
+```
+818e0a99-cd9a-4a4c-8845-bed2eda2da7f
+```
+
+**Cartão ou PayPal:** [ko-fi.com/sergiomarcolijr](https://ko-fi.com/sergiomarcolijr)
+
+## Configurações
+
+Ficam em `%APPDATA%\Janelo\config.json`. O Janelo não acessa a internet nem coleta dados.
+
+## Traduções
+
+Os textos ficam em [`idiomas`](idiomas), um arquivo JSON por idioma. Correções de falantes nativos são muito bem-vindas. A compilação para se faltar uma frase em algum idioma.
+
+## Compilar
+
+Você precisa do Rust com o alvo `x86_64-pc-windows-gnu` e do MinGW-w64 no PATH.
+
+```
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+Os links e o e-mail da tela Sobre vêm do `projeto.json`. Um campo vazio esconde o botão.
+
+## Licença
+
+[MIT](LICENSE). A interface é feita com [Slint](https://slint.dev), usado sob a licença royalty-free, e a fonte é a [Figtree](https://github.com/erikdkennedy/figtree), sob a SIL Open Font License. Veja [THIRD-PARTY.txt](THIRD-PARTY.txt).
+
+Feito com a ajuda do Claude.
