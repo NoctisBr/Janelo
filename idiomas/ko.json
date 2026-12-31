@@ -12,7 +12,6 @@
   "com_borda": "테두리 있음",
   "sem_borda": "테두리 없음",
   "fechado": "종료됨",
-  "aplica_sozinho": "자동 적용",
   "manual": "수동",
   "tirar": "테두리 제거",
   "aplicando": "적용 중...",
@@ -130,6 +129,20 @@
   "um_grande": "하나 크게",
   "grade": "격자",
   "desfazer": "실행 취소",
-  "d_todos": "끌어서 이동, 다른 게임 위에 놓으면 자리 바꾸기"
+  "d_todos": "끌어서 이동, 다른 게임 위에 놓으면 자리 바꾸기",
+  "ativo": "켜짐",
+  "desativado": "꺼짐",
+  "ativar": "켜기",
+  "desativar": "끄기",
+  "dica_desativado": "Janelo가 이 게임을 건드리지 않습니다.",
+  "copia": "설정 백업",
+  "copia_dica": "모든 설정을 파일 하나에 저장합니다. 팁: 클라우드 서비스에 보관하면 Windows를 다시 설치해도 잃어버리지 않습니다.",
+  "copia_em": "자동 저장 위치: {0}",
+  "copia_erro": "{0}에 저장하지 못했습니다. 폴더가 아직 있는지 확인하세요.",
+  "copia_escolher": "폴더 선택",
+  "copia_achei": "이 폴더에 백업이 있습니다. 게임 수: {0}. 어느 것을 사용할까요?",
+  "copia_usar": "백업 사용",
+  "copia_manter": "이 PC의 설정 유지",
+  "copia_voltou": "설정을 복구했습니다."
  }
 }

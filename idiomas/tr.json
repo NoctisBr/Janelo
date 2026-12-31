@@ -12,7 +12,6 @@
   "com_borda": "Kenarlıklı",
   "sem_borda": "Kenarlıksız",
   "fechado": "Kapalı",
-  "aplica_sozinho": "Otomatik uygulanır",
   "manual": "Elle",
   "tirar": "Kenarlığı kaldır",
   "aplicando": "Uygulanıyor...",
@@ -130,6 +129,20 @@
   "um_grande": "Biri büyük",
   "grade": "Izgara",
   "desfazer": "Geri al",
-  "d_todos": "taşımak için sürükleyin, değiştirmek için diğerinin üstüne bırakın"
+  "d_todos": "taşımak için sürükleyin, değiştirmek için diğerinin üstüne bırakın",
+  "ativo": "Etkin",
+  "desativado": "Kapalı",
+  "ativar": "Aç",
+  "desativar": "Kapat",
+  "dica_desativado": "Janelo bu oyuna dokunmaz.",
+  "copia": "Ayarların yedeği",
+  "copia_dica": "Tüm ayarlarını bir dosyaya kaydeder. İpucu: Windows’u yeniden kurarsan kaybetmemek için bir bulut hizmetinde sakla.",
+  "copia_em": "Kendiliğinden kaydedilir: {0}",
+  "copia_erro": "{0} konumuna kaydedilemedi. Klasörün hâlâ var olduğunu kontrol et.",
+  "copia_escolher": "Klasör seç",
+  "copia_achei": "Bu klasörde bir yedek var. İçindeki oyun sayısı: {0}. Hangisini kullanmak istersin?",
+  "copia_usar": "Yedeği kullan",
+  "copia_manter": "Bu PC’dekini koru",
+  "copia_voltou": "Ayarlar geri yüklendi."
  }
 }

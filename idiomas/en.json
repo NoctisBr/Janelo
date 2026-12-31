@@ -12,7 +12,6 @@
   "com_borda": "With border",
   "sem_borda": "Borderless",
   "fechado": "Closed",
-  "aplica_sozinho": "Applies automatically",
   "manual": "Manual",
   "tirar": "Remove border",
   "aplicando": "Applying...",
@@ -130,6 +129,20 @@
   "um_grande": "One large",
   "grade": "Grid",
   "desfazer": "Undo",
-  "d_todos": "drag to move, drop on another to swap"
+  "d_todos": "drag to move, drop on another to swap",
+  "ativo": "Active",
+  "desativado": "Off",
+  "ativar": "Turn on",
+  "desativar": "Turn off",
+  "dica_desativado": "Janelo leaves this game alone.",
+  "copia": "Settings backup",
+  "copia_dica": "Saves a file with all your settings. Tip: keep it in a cloud service so you don't lose it if you reinstall Windows.",
+  "copia_em": "Saves by itself to {0}",
+  "copia_erro": "Couldn't save to {0}. Check that the folder still exists.",
+  "copia_escolher": "Choose folder",
+  "copia_achei": "Found a backup in this folder. Games in it: {0}. Which one do you want to use?",
+  "copia_usar": "Use the backup",
+  "copia_manter": "Keep this PC's",
+  "copia_voltou": "Settings recovered."
  }
 }

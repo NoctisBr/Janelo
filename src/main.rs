@@ -30,6 +30,10 @@ struct Estado {
     divisao: i32,
     espacos: Vec<String>,
     largo: bool,
+    /// Copia encontrada na pasta escolhida, esperando a pessoa dizer qual vale.
+    achada: Option<(String, Cfg)>,
+    copia_falhou: bool,
+    copia_voltou: bool,
 }
 type E = Arc<Mutex<Estado>>;
 static OCUPADO: AtomicBool = AtomicBool::new(false);
@@ -105,6 +109,10 @@ fn varrer(e: &E) -> Vec<String> {
     s.antes.retain(|k, _| abertas.contains(k));
     s.espacos.retain(|k| abertas.contains(k));
     if s.juntos.is_empty() { s.divisao = -1; }
+    // Reinstalado em outro lugar: aproveita os ajustes salvos.
+    let mut achou = false;
+    for g in &grupos { achou |= s.cfg.reencontrar(&g.chave, &g.exe, |x| std::path::Path::new(x).exists()); }
+    if achou { s.cfg.salvar(); }
     s.grupos = grupos;
 
     let mut fazer = vec![];
@@ -159,6 +167,8 @@ fn aplicar(e: &E, k: &str, a: Acao, automatico: bool) -> bool {
         let dados = {
             let mut s = e.lock().unwrap();
             s.msg.remove(&k);
+            // Tirar a borda pela propria pessoa vale como ativar.
+            if a == Acao::Tirar { if let Some(j) = s.cfg.jogos.get_mut(&k) { j.desligado = false; } }
             if a == Acao::Devolver { s.juntos.remove(&k); }
             let g = s.grupo(&k).cloned();
             g.and_then(|g| { s.salvo(&k)?; s.ajustes(&k).map(|j| (g.j.hwnd, g.j.pid, j)) })
@@ -195,6 +205,8 @@ fn aplicar(e: &E, k: &str, a: Acao, automatico: bool) -> bool {
         bom
 }
 
+fn estado(j: &Salvo) -> usize { if j.auto { ATIVO } else if j.desligado { DESATIVADO } else { MANUAL } }
+
 fn desenhar(e: &E, ui: &Weak<App>) {
     let e = e.clone();
     let _ = ui.upgrade_in_event_loop(move |ui| {
@@ -204,13 +216,13 @@ fn desenhar(e: &E, ui: &Weak<App>) {
         let linha = |g: &Grupo| format!("{} · {} x {}", t(if g.j.com_borda { COM_BORDA } else { SEM_BORDA }), g.j.cliente.0, g.j.cliente.1);
         let abertos: Vec<Jogo> = s.grupos.iter().filter(|g| s.na_lista(g)).map(|g| {
             let (icone, tem) = s.icone(&g.exe); let nome = s.nome(g);
-            Jogo { chave: g.chave.clone().into(), inicial: inicial(&nome).into(), nome: nome.into(), icone, tem_icone: tem, aberto: true, sem_borda: !g.j.com_borda, salvo: s.cfg.jogos.contains_key(&g.chave), novo: !s.cfg.jogos.contains_key(&g.chave), linha: t(if g.j.com_borda { COM_BORDA } else { SEM_BORDA }).into(), cabeca: false, recolhido: false }
+            Jogo { chave: g.chave.clone().into(), inicial: inicial(&nome).into(), nome: nome.into(), icone, tem_icone: tem, aberto: true, sem_borda: !g.j.com_borda, salvo: s.cfg.jogos.contains_key(&g.chave), novo: !s.cfg.jogos.contains_key(&g.chave), linha: t(if s.cfg.jogos.get(&g.chave).is_some_and(|j| j.desligado) { DESATIVADO } else if g.j.com_borda { COM_BORDA } else { SEM_BORDA }).into(), auto: s.cfg.jogos.get(&g.chave).is_some_and(|j| j.auto), desligado: s.cfg.jogos.get(&g.chave).is_some_and(|j| j.desligado), cabeca: false, recolhido: false }
         }).collect();
         let fechados: Vec<Jogo> = s.cfg.organizar(|k| s.grupo(k).is_none()).into_iter().map(|i| match i {
             Item::Grupo(g, f) => Jogo { nome: if g.is_empty() { t(SEM_GRUPO).into() } else { g.clone().into() }, chave: g.into(), cabeca: true, recolhido: f, ..Default::default() },
             Item::Jogo(k) => {
                 let j = &s.cfg.jogos[&k]; let (icone, tem) = s.icone(&j.exe);
-                Jogo { chave: k.into(), nome: j.nome.clone().into(), inicial: inicial(&j.nome).into(), icone, tem_icone: tem, salvo: true, linha: t(if j.auto { APLICA_SOZINHO } else { MANUAL }).into(), ..Default::default() }
+                Jogo { chave: k.into(), nome: j.nome.clone().into(), inicial: inicial(&j.nome).into(), icone, tem_icone: tem, salvo: true, auto: j.auto, linha: t(estado(j)).into(), ..Default::default() }
             }
         }).collect();
         let outras: Vec<Janela> = s.grupos.iter().filter(|g| !s.na_lista(g)).map(|g| {
@@ -254,7 +266,7 @@ fn desenhar(e: &E, ui: &Weak<App>) {
             ui.set_d(Detalhe {
                 chave: sel.clone().into(), inicial: inicial(&nome).into(), nome: nome.into(), icone, tem_icone: tem,
                 aberto: g.is_some(), sem_borda: g.is_some_and(|g| !g.j.com_borda), salvo: salvo.is_some(),
-                linha: g.map_or(t(FECHADO).to_string(), |g| linha(g)).into(),
+                linha: g.map_or_else(|| format!("{} · {}", t(FECHADO), t(estado(&j))), |g| linha(g)).into(), desligado: j.desligado,
                 prender: j.prender, escurecer: j.escurecer, silenciar: j.silenciar, medida: tf(TAM_AGORA, format!("{} x {}", medida[0], medida[1])).into(),
                 auto: j.auto, tamanho: if j.medida.is_some() { 2 } else { j.manter as i32 }, forte: j.forte, monitor: j.monitor, espera: j.espera,
                 mx: (r[0] - mesa[0]) as f32 / ml, my: (r[1] - mesa[1]) as f32 / ma, mw: r[2] as f32 / ml, mh: r[3] as f32 / ma, proporcao: ml / ma,
@@ -281,6 +293,10 @@ fn desenhar(e: &E, ui: &Weak<App>) {
         ui.set_atalho_prender(if s.cfg.atalhos[3] == Atalho::VAZIO { t(PRENDER_DICA_SEM).into() } else { tf(PRENDER_DICA, s.cfg.atalhos[3].texto()).into() });
         por(ui.get_grupos(), s.cfg.grupos().into_iter().map(|g| g.into()).collect(), |m| ui.set_grupos(m));
         ui.set_ordem(s.cfg.ordem.min(2) as i32); ui.set_tamanho(s.cfg.tamanho.min(3) as i32); ui.set_tema(s.cfg.tema.min(2) as i32);
+        let pasta = &s.cfg.copia;
+        ui.set_copia_texto(if s.copia_falhou { tf(COPIA_ERRO, pasta) } else if pasta.is_empty() { t(COPIA_DICA).into() } else { format!("{}{}", if s.copia_voltou { format!("{} ", t(COPIA_VOLTOU)) } else { String::new() }, tf(COPIA_EM, pasta)) }.into());
+        ui.set_copia_falhou(s.copia_falhou); ui.set_tem_copia(!pasta.is_empty());
+        ui.set_copia_achada(s.achada.as_ref().map_or(String::new(), |a| tf(COPIA_ACHEI, a.1.jogos.len())).into());
         ui.set_ignorados_texto(tf(IGNORADOS, s.cfg.ignorados.len()).into());
         ui.set_cfg_bandeja(s.cfg.bandeja); ui.set_cfg_avisar(s.cfg.avisar); ui.set_cfg_ignorados(s.cfg.ignorados.len() as i32);
         let f: Vec<String> = (0..5).filter(|i| s.falhas & 1 << i != 0).map(|i| s.cfg.atalhos[i].texto()).collect();
@@ -304,7 +320,7 @@ fn main() {
     let tem = |a: &str| args.iter().any(|x| x == a);
     if !bandeja::unico(tem("--trocar")) { return; }
 
-    let e: E = Arc::new(Mutex::new(Estado { cfg: Cfg::ler(), grupos: vec![], rec: Default::default(), vistos: HashMap::new(), avisados: HashSet::new(), icones: HashMap::new(), sel: String::new(), msg: HashMap::new(), falhas: 0, todos: false, juntos: HashMap::new(), antes: HashMap::new(), divisao: -1, espacos: vec![], largo: false }));
+    let e: E = Arc::new(Mutex::new(Estado { cfg: Cfg::ler(), grupos: vec![], rec: Default::default(), vistos: HashMap::new(), avisados: HashSet::new(), icones: HashMap::new(), sel: String::new(), msg: HashMap::new(), falhas: 0, todos: false, juntos: HashMap::new(), antes: HashMap::new(), divisao: -1, espacos: vec![], largo: false, achada: None, copia_falhou: false, copia_voltou: false }));
     textos::usar(textos::escolher(&e.lock().unwrap().cfg.idioma, &win::idioma_do_windows()));
     TEMA.store(e.lock().unwrap().cfg.tema, SeqCst);
     win::migrar_inicio();
@@ -337,6 +353,7 @@ fn main() {
         });
     }
     ui.set_cfg_iniciar(win::inicia_com_windows());
+    e.lock().unwrap().cfg.iniciar = win::inicia_com_windows();
 
     {
         let (e, w) = (e.clone(), ui.as_weak());
@@ -363,6 +380,7 @@ fn main() {
     { let mut s = e.lock().unwrap(); s.falhas = bandeja::atalhos(s.cfg.atalhos.clone()); }
 
     // Cada botao da interface.
+    fn proximo(s: &mut Estado) { s.sel = s.grupos.iter().find(|g| s.na_lista(g)).map(|g| g.chave.clone()).or_else(|| s.cfg.jogos.keys().next().cloned()).unwrap_or_default(); }
     macro_rules! liga { ($reg:ident, |$s:ident, $($p:ident),*| $corpo:expr) => {{
         let (e, w) = (e.clone(), ui.as_weak());
         ui.$reg(move |$($p),*| { { let mut $s = e.lock().unwrap(); $corpo; } desenhar(&e, &w); });
@@ -375,10 +393,68 @@ fn main() {
     ajuste!(on_mudar_silenciar, silenciar);
     liga!(on_mudar_auto, |s, v| {
         let k = s.sel.clone();
-        if let Some(j) = s.salvo(&k) { j.auto = v; }
+        if let Some(j) = s.salvo(&k) { j.auto = v; if v { j.desligado = false; } }
         if v { for (c, x) in s.vistos.iter_mut() { if c.1 == k { x.manual = false; x.feitas = 0; } } }
         s.cfg.salvar();
     });
+    {
+        let (e, w) = (e.clone(), ui.as_weak());
+        ui.on_ativar(move |k, v| {
+            let k = k.to_string();
+            let devolver = {
+                let mut s = e.lock().unwrap();
+                if let Some(j) = s.salvo(&k) { j.auto = v; j.desligado = !v; }
+                if v { for (c, x) in s.vistos.iter_mut() { if c.1 == k { x.manual = false; x.feitas = 0; } } }
+                s.msg.remove(&k);
+                s.cfg.salvar();
+                // Aberto e sem borda por nossa causa: desativar tambem devolve a borda.
+                !v && s.grupo(&k).is_some_and(|g| !g.j.com_borda && !g.j.minimizada) && s.cfg.jogos.get(&k).is_some_and(|j| j.original.is_some())
+            };
+            if devolver { agir(e.clone(), w.clone(), k, Acao::Devolver, false); } else { desenhar(&e, &w); }
+        });
+    }
+    // Pasta da copia. A janela do Windows abre numa thread, para o app continuar respondendo.
+    {
+        let (e, w) = (e.clone(), ui.as_weak());
+        ui.on_escolher_copia(move || {
+            let (e, w) = (e.clone(), w.clone());
+            thread::spawn(move || {
+                let Some(p) = win::escolher_pasta() else { return };
+                {
+                    let mut s = e.lock().unwrap();
+                    s.copia_voltou = false;
+                    match Cfg::da_copia(&p) {
+                        Some(c) if p != s.cfg.copia => s.achada = Some((p, c)),
+                        _ => { s.achada = None; s.cfg.copia = p; s.copia_falhou = false; s.cfg.salvar(); }
+                    }
+                }
+                desenhar(&e, &w);
+            });
+        });
+    }
+    liga!(on_parar_copia, |s, | { s.cfg.copia.clear(); s.copia_falhou = false; s.copia_voltou = false; s.achada = None; s.cfg.salvar(); });
+    {
+        let (e, w) = (e.clone(), ui.as_weak());
+        ui.on_usar_copia(move |usar| {
+            {
+                let mut s = e.lock().unwrap();
+                let Some((p, c)) = s.achada.take() else { return };
+                s.copia_falhou = false;
+                if usar {
+                    s.cfg.recuperar(c, &p); s.copia_voltou = true;
+                    TEMA.store(s.cfg.tema, SeqCst);
+                    textos::usar(textos::escolher(&s.cfg.idioma, &win::idioma_do_windows()));
+                    s.falhas = bandeja::atalhos(s.cfg.atalhos.clone());
+                    s.msg.clear();
+                    win::iniciar_com_windows(s.cfg.iniciar);
+                    proximo(&mut s);
+                } else { cfg::afastar(&p); s.cfg.copia = p; }
+                s.cfg.salvar();
+            }
+            if let (true, Some(u)) = (usar, w.upgrade()) { let i = e.lock().unwrap().cfg.idioma.clone(); traduzir(&u, &i); u.set_cfg_iniciar(win::inicia_com_windows()); }
+            desenhar(&e, &w);
+        });
+    }
     // Com o jogo ja sem borda, tamanho e monitor valem na hora.
     macro_rules! ao_vivo { ($reg:ident, |$j:ident, $m:ident, $($p:ident),*| $corpo:expr) => {{
         let (e, w) = (e.clone(), ui.as_weak());
@@ -440,7 +516,6 @@ fn main() {
     liga!(on_mudar_bandeja, |s, v| { s.cfg.bandeja = v; s.cfg.salvar(); });
     liga!(on_mudar_avisar, |s, v| { s.cfg.avisar = v; s.cfg.salvar(); });
     liga!(on_limpar_ignorados, |s, | { s.cfg.ignorados.clear(); s.cfg.salvar(); });
-    fn proximo(s: &mut Estado) { s.sel = s.grupos.iter().find(|g| s.na_lista(g)).map(|g| g.chave.clone()).or_else(|| s.cfg.jogos.keys().next().cloned()).unwrap_or_default(); }
     liga!(on_remover, |s, | { let k = s.sel.clone(); if let Some(j) = s.cfg.jogos.remove(&k) { if j.mudo { thread::spawn(move || som::mudar(&j.exe, false)); } } s.cfg.salvar(); proximo(&mut s); });
     liga!(on_ignorar, |s, | { let k = s.sel.clone(); s.cfg.ignorados.push(k); s.cfg.salvar(); proximo(&mut s); });
     {
@@ -547,7 +622,9 @@ fn main() {
                 match feito {
                     Ok(()) => {
                         let (de, para) = (win::dono(&ms, g.j.r), win::dono(&ms, r));
-                        let troca = ms.len() > 1 && s.cfg.jogos.get(&k).map_or(0, |j| j.monitor) != para as i32 + 1;
+                        // Com um monitor so nada muda, a nao ser que o escolhido nao exista mais: a pessoa acabou de por o jogo neste.
+                        let era = s.cfg.jogos.get(&k).map_or(0, |j| j.monitor);
+                        let troca = (ms.len() > 1 || era > ms.len() as i32) && era != para as i32 + 1;
                         if let Some(g) = s.grupos.iter_mut().find(|g| g.chave == k) { g.j.r = r; }
                         if s.todos {
                             s.divisao = -1;
@@ -586,6 +663,7 @@ fn main() {
                     j.manter = false;
                     j.medida = (t[2] < m[2] - 1 || t[3] < m[3] - 1).then_some([t[2], t[3]]);
                     j.lugar = Some(fracao(m, [g.j.r[0], g.j.r[1], t[2], t[3]]));
+                    if j.monitor > ms.len() as i32 { j.monitor = win::dono(&ms, g.j.r) as i32 + 1; }
                     s.cfg.salvar();
                 }
                 k
@@ -601,7 +679,7 @@ fn main() {
             if let (Some((x, y)), Some(u)) = (v, u.upgrade()) { u.invoke_mover(x, y, true); }
         });
     }
-    { let w = ui.as_weak(); ui.on_mudar_iniciar(move |v| { win::iniciar_com_windows(v); if let Some(u) = w.upgrade() { u.set_cfg_iniciar(win::inicia_com_windows()); } }); }
+    { let (e, w) = (e.clone(), ui.as_weak()); ui.on_mudar_iniciar(move |v| { win::iniciar_com_windows(v); { let mut s = e.lock().unwrap(); s.cfg.iniciar = win::inicia_com_windows(); s.cfg.salvar(); } if let Some(u) = w.upgrade() { u.set_cfg_iniciar(win::inicia_com_windows()); } }); }
     ui.on_administrador(|| if win::reabrir_admin() { let _ = slint::quit_event_loop(); });
     {
         let (e, w) = (e.clone(), ui.as_weak());
@@ -655,8 +733,28 @@ fn main() {
         });
     }
     { let e = e.clone(); thread::spawn(move || vigia::rodar(e)); }
+    {
+        let (e, w) = (e.clone(), ui.as_weak());
+        thread::spawn(move || loop {
+            thread::sleep(Duration::from_secs(3));
+            let falhou = copiar(&e);
+            let mudou = { let mut s = e.lock().unwrap(); std::mem::replace(&mut s.copia_falhou, falhou) != falhou };
+            if mudou { desenhar(&e, &w); }
+            if falhou { thread::sleep(Duration::from_secs(20)); }
+        });
+    }
     let _ = slint::run_event_loop_until_quit();
     vigia::desfazer(&e);
     e.lock().unwrap().cfg.salvar();
+    copiar(&e);
     bandeja::encerrar();
+}
+/// Leva as mudancas para a pasta da copia. Devolve verdadeiro se nao deu; nesse caso tenta de novo depois.
+fn copiar(e: &E) -> bool {
+    let (pasta, falhou) = { let s = e.lock().unwrap(); (s.cfg.copia.clone(), s.copia_falhou) };
+    if pasta.is_empty() { return false; }
+    if !cfg::COPIAR.swap(false, SeqCst) { return falhou; }
+    let ruim = cfg::copiar(&pasta).is_err();
+    if ruim { cfg::COPIAR.store(true, SeqCst); }
+    ruim
 }

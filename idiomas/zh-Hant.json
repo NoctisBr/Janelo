@@ -12,7 +12,6 @@
   "com_borda": "有邊框",
   "sem_borda": "無邊框",
   "fechado": "已關閉",
-  "aplica_sozinho": "自動套用",
   "manual": "手動",
   "tirar": "移除邊框",
   "aplicando": "正在套用...",
@@ -130,6 +129,20 @@
   "um_grande": "一大多小",
   "grade": "格狀",
   "desfazer": "復原",
-  "d_todos": "拖曳可移動，放到另一個上可互換"
+  "d_todos": "拖曳可移動，放到另一個上可互換",
+  "ativo": "已啟用",
+  "desativado": "已停用",
+  "ativar": "啟用",
+  "desativar": "停用",
+  "dica_desativado": "Janelo 不會更動這個遊戲。",
+  "copia": "設定備份",
+  "copia_dica": "把所有設定儲存為一個檔案。提示：放在雲端服務中，重裝 Windows 也不會遺失。",
+  "copia_em": "自動儲存到 {0}",
+  "copia_erro": "無法儲存到 {0}。請確認該資料夾仍然存在。",
+  "copia_escolher": "選擇資料夾",
+  "copia_achei": "此資料夾中有一份備份，遊戲數：{0}。要使用哪一份？",
+  "copia_usar": "使用備份",
+  "copia_manter": "保留這台電腦的",
+  "copia_voltou": "設定已復原。"
  }
 }

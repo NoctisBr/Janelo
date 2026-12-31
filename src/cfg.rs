@@ -1,6 +1,6 @@
 //! O que fica salvo em %APPDATA%\Janelo\config.json
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{collections::BTreeMap, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering::SeqCst}};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
 pub struct Original { pub estilo: i64, pub ex: i64, pub x: i32, pub y: i32, pub l: i32, pub a: i32,
@@ -13,6 +13,8 @@ pub struct Jogo {
     pub nome: String,
     pub exe: String,
     pub auto: bool,
+    /// Desativado pela pessoa: nada vale para este jogo, mas os ajustes continuam guardados.
+    pub desligado: bool,
     pub manter: bool,
     pub forte: bool,
     pub monitor: i32,
@@ -33,7 +35,7 @@ pub struct Jogo {
     pub usado: u64,
 }
 impl Default for Jogo {
-    fn default() -> Self { Jogo { nome: String::new(), exe: String::new(), auto: false, manter: false, forte: false, monitor: 0, espera: 3, original: None, lugar: None, medida: None, prender: false, escurecer: false, silenciar: false, mudo: false, grupo: String::new(), usado: 0 } }
+    fn default() -> Self { Jogo { nome: String::new(), exe: String::new(), auto: false, desligado: false, manter: false, forte: false, monitor: 0, espera: 3, original: None, lugar: None, medida: None, prender: false, escurecer: false, silenciar: false, mudo: false, grupo: String::new(), usado: 0 } }
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
@@ -60,10 +62,14 @@ pub struct Cfg {
     /// Medidas criadas pela pessoa, para qualquer jogo.
     pub medidas: Vec<[i32; 2]>,
     pub atalhos: Vec<Atalho>,
+    /// Abre junto com o Windows. Quem manda e o registro do Windows; aqui fica so para a copia.
+    pub iniciar: bool,
+    /// Pasta da copia automatica; vazio = sem copia.
+    pub copia: String,
 }
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { jogos: BTreeMap::new(), ignorados: vec![], bandeja: true, avisar: true, idioma: String::new(), tema: 0, ordem: 0, recolhidos: vec![], grupos: vec![], tamanho: 0, medidas: vec![], atalhos: PADRAO.to_vec() }
+        Cfg { jogos: BTreeMap::new(), ignorados: vec![], bandeja: true, avisar: true, idioma: String::new(), tema: 0, ordem: 0, recolhidos: vec![], grupos: vec![], tamanho: 0, medidas: vec![], atalhos: PADRAO.to_vec(), iniciar: false, copia: String::new() }
     }
 }
 
@@ -82,13 +88,16 @@ impl Jogo {
 }
 impl Cfg {
     pub fn ler() -> Cfg {
-        let mut c = Self::do_arquivo();
+        Self::do_arquivo().completar()
+    }
+    fn completar(mut self) -> Cfg {
+        let c = &mut self;
         // Versoes antigas salvavam menos atalhos: os que faltam entram com o padrao.
         while c.atalhos.len() < PADRAO.len() { c.atalhos.push(PADRAO[c.atalhos.len()]); }
         c.atalhos.truncate(PADRAO.len());
         // Ate a 0.4 o nome vinha cru do arquivo do jogo ("Overwatch Application").
         for j in c.jogos.values_mut().filter(|j| j.usado == 0) { j.nome = limpar_nome(&j.nome); }
-        c
+        self
     }
     fn do_arquivo() -> Cfg {
         let p = arquivo();
@@ -109,8 +118,49 @@ impl Cfg {
         if let Ok(b) = serde_json::to_vec_pretty(self) {
             if std::fs::write(&tmp, b).is_ok() { let _ = std::fs::rename(&tmp, &p); }
         }
+        if !self.copia.is_empty() { COPIAR.store(true, SeqCst); }
+    }
+    /// A copia que ja existe na pasta, se der para ler.
+    pub fn da_copia(pasta: &str) -> Option<Cfg> {
+        serde_json::from_slice::<Cfg>(&std::fs::read(Path::new(pasta).join(COPIA)).ok()?).ok().map(Cfg::completar)
+    }
+    /// Troca tudo pelo que estava na copia. O que havia neste PC fica em config.antes.json.
+    pub fn recuperar(&mut self, mut c: Cfg, pasta: &str) {
+        let _ = std::fs::copy(arquivo(), arquivo().with_extension("antes.json"));
+        // O som cortado e a borda antiga sao do Windows de antes, e nao deste.
+        for j in c.jogos.values_mut() { j.mudo = false; j.original = None; }
+        c.copia = pasta.into();
+        *self = c;
+    }
+    /// O jogo aberto pode ser um ja salvo que mudou de pasta (outro disco, Windows novo): mesma pasta final e mesmo
+    /// arquivo, e o antigo nao existe mais. Nesse caso os ajustes passam para o caminho novo.
+    pub fn reencontrar(&mut self, chave: &str, exe: &str, existe: impl Fn(&str) -> bool) -> bool {
+        let fim = |x: &str| { let v: Vec<String> = x.to_lowercase().rsplit(['\\', '/']).take(2).map(String::from).collect(); v };
+        if exe.is_empty() || self.jogos.contains_key(chave) { return false; }
+        let mut v = self.jogos.iter().filter(|(_, j)| !j.exe.is_empty() && fim(&j.exe) == fim(exe) && !existe(&j.exe)).map(|(k, _)| k.clone());
+        let (Some(k), None) = (v.next(), v.next()) else { return false };
+        drop(v);
+        let mut j = self.jogos.remove(&k).unwrap();
+        j.exe = exe.into();
+        self.jogos.insert(chave.into(), j);
+        true
     }
 }
+
+const COPIA: &str = "Janelo.json";
+/// Ha mudanca que ainda nao foi para a pasta da copia.
+pub static COPIAR: AtomicBool = AtomicBool::new(false);
+/// Leva o config.json para a pasta da copia. So escreve quando mudou.
+pub fn copiar(pasta: &str) -> std::io::Result<()> {
+    let b = std::fs::read(arquivo())?;
+    let para = Path::new(pasta).join(COPIA);
+    if std::fs::read(&para).is_ok_and(|x| x == b) { return Ok(()); }
+    let tmp = para.with_extension("tmp");
+    std::fs::write(&tmp, b)?;
+    std::fs::rename(&tmp, &para)
+}
+/// A copia que estava na pasta e vai ser trocada continua la, com outro nome.
+pub fn afastar(pasta: &str) { let p = Path::new(pasta); let _ = std::fs::rename(p.join(COPIA), p.join("Janelo.anterior.json")); }
 
 pub fn agora() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()) }
 pub fn limpar_nome(n: &str) -> String {
@@ -242,6 +292,23 @@ mod testes {
         c.agrupar("a", "RPG"); c.mudar_grupo("RPG", "rpg"); assert_eq!(c.jogos["a"].grupo, "rpg"); assert_eq!(c.recolhidos, ["rpg"]);
         c.mudar_grupo("Zen", ""); c.mudar_grupo("rpg", ""); c.mudar_grupo("acao", "");
         assert!(c.grupos().is_empty() && c.recolhidos.is_empty() && c.jogos["c"].grupo.is_empty());
+    }
+    #[test]
+    fn jogo_que_mudou_de_pasta() {
+        let novo = || { let mut c = Cfg::default(); for e in [r"C:\Jogos\Hades\Game.exe", r"C:\Jogos\Abzu\Game.exe"] { c.jogos.insert(e.to_lowercase(), Jogo { exe: e.into(), espera: 9, ..Default::default() }); } c };
+        let (d, k) = (r"D:\Steam\Hades\Game.exe", r"d:\steam\hades\game.exe");
+        let mut c = novo(); assert!(!c.reencontrar(k, d, |_| true)); // o antigo existe: e outra instalacao
+        assert!(c.reencontrar(k, d, |_| false) && c.jogos.len() == 2 && c.jogos[k].espera == 9 && c.jogos[k].exe == d);
+        assert!(!c.reencontrar(r"d:\x\celeste\game.exe", r"D:\x\Celeste\Game.exe", |_| false));
+    }
+    #[test]
+    fn copia_na_pasta() {
+        let p = std::env::temp_dir().join("janelo-teste"); let _ = std::fs::create_dir_all(&p); let p = p.to_str().unwrap();
+        assert!(Cfg::da_copia(&format!("{p}\\nao")).is_none());
+        std::fs::write(Path::new(p).join(COPIA), b"{ruim").unwrap(); assert!(Cfg::da_copia(p).is_none());
+        std::fs::write(Path::new(p).join(COPIA), br#"{"jogos":{"a":{"nome":"A","usado":1}},"tema":1,"futuro":7}"#).unwrap();
+        let c = Cfg::da_copia(p).unwrap(); assert!(c.jogos["a"].nome == "A" && c.tema == 1 && c.atalhos.len() == 5);
+        afastar(p); assert!(Cfg::da_copia(p).is_none() && Path::new(p).join("Janelo.anterior.json").exists());
     }
     #[test]
     fn atalho_vazio() {

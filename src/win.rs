@@ -272,7 +272,9 @@ fn alvo(j: isize, q: &Jogo) -> [i32; 4] {
     // Ja sem borda, o tamanho certo e o que o jogo tinha antes, e nao o da tela toda.
     let (l, a) = match q.original { _ if q.medida.is_some() => { let v = q.medida.unwrap(); (v[0], v[1]) } Some(o) if o.cl > 0 && !tem_borda(estilo(j)) => (o.cl, o.ca), _ => cliente(j) };
     let (l, a) = (l.clamp(1, m[2]), a.clamp(1, m[3]));
-    let f = q.lugar.unwrap_or([0.5, 0.5]);
+    // O monitor escolhido nao esta ligado: o lugar era dele, entao aqui o jogo vai para o meio. O escolhido continua salvo.
+    let falta = q.monitor > 0 && q.monitor as usize > monitores().len();
+    let f = q.lugar.filter(|_| !falta).unwrap_or([0.5, 0.5]);
     [m[0] + ((m[2] - l) as f32 * f[0].clamp(0., 1.)).round() as i32, m[1] + ((m[3] - a) as f32 * f[1].clamp(0., 1.)).round() as i32, l, a]
 }
 /// O modo automatico tem trabalho nesta janela? Com borda, sempre. Sem borda, so quando ela cobre o monitor e a pessoa
@@ -405,11 +407,18 @@ pub fn pintar_titulo(claro: bool) {
         }
     }
 }
-pub fn trazer_para_frente() {
+/// A janela do proprio app, ou nulo.
+fn nossa() -> HWND {
     unsafe {
         let hw = FindWindowW(null(), w("Janelo").as_ptr());
         let mut pid = 0; GetWindowThreadProcessId(hw, &mut pid);
-        if hw.is_null() || pid != GetCurrentProcessId() { return; }
+        if pid == GetCurrentProcessId() { hw } else { null_mut() }
+    }
+}
+pub fn trazer_para_frente() {
+    unsafe {
+        let hw = nossa();
+        if hw.is_null() { return; }
         if IsIconic(hw) != 0 { ShowWindow(hw, SW_RESTORE); }
         SetForegroundWindow(hw);
     }
@@ -521,6 +530,25 @@ pub fn dividir(m: [i32; 4], n: usize, como: i32, largo: bool) -> Vec<[i32; 4]> {
         let (nl, na) = if !largo { (l, a) } else if l * 9 > a * 16 { ((a * 16 / 9) & !1, a) } else { (l, (l * 9 / 16) & !1) };
         [m[0] + x + (l - nl) / 2, m[1] + y + (a - na) / 2, nl, na]
     }).collect()
+}
+
+/// Janela do Windows para escolher uma pasta. Precisa de uma thread propria.
+pub fn escolher_pasta() -> Option<String> {
+    use windows::Win32::{Foundation::HWND, System::Com::*, UI::Shell::*};
+    unsafe {
+        let com = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let r = (|| -> windows::core::Result<String> {
+            let d: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
+            d.SetOptions(d.GetOptions()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)?;
+            d.Show(Some(HWND(nossa() as _)))?;
+            let n = d.GetResult()?.GetDisplayName(SIGDN_FILESYSPATH)?;
+            let s = n.to_string();
+            CoTaskMemFree(Some(n.0 as _));
+            Ok(s?)
+        })();
+        if com.is_ok() { CoUninitialize(); }
+        r.ok()
+    }
 }
 
 #[cfg(test)]

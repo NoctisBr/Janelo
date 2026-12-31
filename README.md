@@ -52,6 +52,8 @@ Janelo is free and will stay that way. If it helped you, you can [buy me a coffe
 
 Saved in `%APPDATA%\Janelo\config.json`. Janelo doesn't connect to the internet or collect any data.
 
+In **Settings > Settings backup** you can choose a folder, and Janelo saves a file there with all your settings. Tip: use the folder of a cloud service. After reinstalling Windows, choose the same folder and click **Use the backup**.
+
 ## Translations
 
 The texts are in [`idiomas`](idiomas), one JSON file per language. Fixes from native speakers are very welcome. A build stops if a language is missing a sentence.

@@ -12,7 +12,6 @@
   "com_borda": "Com borda",
   "sem_borda": "Sem borda",
   "fechado": "Fechado",
-  "aplica_sozinho": "Aplica sozinho",
   "manual": "Manual",
   "tirar": "Tirar a borda",
   "aplicando": "Aplicando...",
@@ -130,6 +129,20 @@
   "um_grande": "Um grande",
   "grade": "Grade",
   "desfazer": "Desfazer",
-  "d_todos": "arraste para mover, solte sobre outro para trocar"
+  "d_todos": "arraste para mover, solte sobre outro para trocar",
+  "ativo": "Ativo",
+  "desativado": "Desativado",
+  "ativar": "Ativar",
+  "desativar": "Desativar",
+  "dica_desativado": "O Janelo não mexe neste jogo.",
+  "copia": "Cópia das configurações",
+  "copia_dica": "Salva um arquivo com todas as suas configurações. Dica: guarde em um serviço de nuvem para não perder se formatar o PC.",
+  "copia_em": "Salva sozinha em {0}",
+  "copia_erro": "Não consegui salvar em {0}. Confira se a pasta ainda existe.",
+  "copia_escolher": "Escolher pasta",
+  "copia_achei": "Achei uma cópia nesta pasta. Jogos nela: {0}. Qual você quer usar?",
+  "copia_usar": "Usar a cópia",
+  "copia_manter": "Manter a deste PC",
+  "copia_voltou": "Configurações recuperadas."
  }
 }

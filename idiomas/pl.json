@@ -12,7 +12,6 @@
   "com_borda": "Z ramką",
   "sem_borda": "Bez ramki",
   "fechado": "Zamknięta",
-  "aplica_sozinho": "Automatycznie",
   "manual": "Ręcznie",
   "tirar": "Usuń ramkę",
   "aplicando": "Stosowanie...",
@@ -130,6 +129,20 @@
   "um_grande": "Jedna duża",
   "grade": "Siatka",
   "desfazer": "Cofnij",
-  "d_todos": "przeciągnij, aby przesunąć, upuść na inną, aby zamienić"
+  "d_todos": "przeciągnij, aby przesunąć, upuść na inną, aby zamienić",
+  "ativo": "Aktywne",
+  "desativado": "Wyłączone",
+  "ativar": "Włącz",
+  "desativar": "Wyłącz",
+  "dica_desativado": "Janelo nie rusza tej gry.",
+  "copia": "Kopia ustawień",
+  "copia_dica": "Zapisuje plik ze wszystkimi ustawieniami. Wskazówka: trzymaj go w usłudze w chmurze, aby nie stracić go po reinstalacji Windows.",
+  "copia_em": "Zapisuje się samoczynnie w {0}",
+  "copia_erro": "Nie udało się zapisać w {0}. Sprawdź, czy folder nadal istnieje.",
+  "copia_escolher": "Wybierz folder",
+  "copia_achei": "W tym folderze jest kopia. Liczba gier: {0}. Której chcesz użyć?",
+  "copia_usar": "Użyj kopii",
+  "copia_manter": "Zostaw z tego komputera",
+  "copia_voltou": "Ustawienia odzyskane."
  }
 }

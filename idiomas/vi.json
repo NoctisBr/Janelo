@@ -12,7 +12,6 @@
   "com_borda": "Có viền",
   "sem_borda": "Không viền",
   "fechado": "Đã đóng",
-  "aplica_sozinho": "Tự động áp dụng",
   "manual": "Thủ công",
   "tirar": "Bỏ viền",
   "aplicando": "Đang áp dụng...",
@@ -130,6 +129,20 @@
   "um_grande": "Một cái lớn",
   "grade": "Lưới",
   "desfazer": "Hoàn tác",
-  "d_todos": "kéo để di chuyển, thả lên cái khác để đổi chỗ"
+  "d_todos": "kéo để di chuyển, thả lên cái khác để đổi chỗ",
+  "ativo": "Đang bật",
+  "desativado": "Đã tắt",
+  "ativar": "Bật",
+  "desativar": "Tắt",
+  "dica_desativado": "Janelo không can thiệp vào trò chơi này.",
+  "copia": "Bản sao cài đặt",
+  "copia_dica": "Lưu một tệp chứa mọi cài đặt của bạn. Mẹo: để tệp trên dịch vụ đám mây để không bị mất khi cài lại Windows.",
+  "copia_em": "Tự lưu vào {0}",
+  "copia_erro": "Không lưu được vào {0}. Hãy kiểm tra thư mục còn tồn tại không.",
+  "copia_escolher": "Chọn thư mục",
+  "copia_achei": "Có một bản sao trong thư mục này. Số trò chơi: {0}. Bạn muốn dùng bản nào?",
+  "copia_usar": "Dùng bản sao",
+  "copia_manter": "Giữ của máy này",
+  "copia_voltou": "Đã khôi phục cài đặt."
  }
 }

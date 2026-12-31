@@ -15,6 +15,8 @@ pub fn rodar(e: E) {
             let s = e.lock().unwrap();
             let mut atual = None; let mut som_de = vec![]; let mut outros = vec![];
             for (k, j) in &s.cfg.jogos {
+                // Desativado: sobra so devolver o som, se ele estava cortado.
+                let j = &if j.desligado { crate::cfg::Jogo { prender: false, escurecer: false, silenciar: false, ..j.clone() } } else { j.clone() };
                 let g = s.grupo(k);
                 let em_uso = g.is_some_and(|g| g.j.pid == pid);
                 if g.is_some() && (j.prender || j.escurecer || j.silenciar) { trabalho = true; }

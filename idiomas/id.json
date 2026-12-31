@@ -12,7 +12,6 @@
   "com_borda": "Dengan bingkai",
   "sem_borda": "Tanpa bingkai",
   "fechado": "Tertutup",
-  "aplica_sozinho": "Otomatis diterapkan",
   "manual": "Manual",
   "tirar": "Hapus bingkai",
   "aplicando": "Menerapkan...",
@@ -130,6 +129,20 @@
   "um_grande": "Satu besar",
   "grade": "Kisi",
   "desfazer": "Urungkan",
-  "d_todos": "seret untuk memindahkan, lepas di atas yang lain untuk menukar"
+  "d_todos": "seret untuk memindahkan, lepas di atas yang lain untuk menukar",
+  "ativo": "Aktif",
+  "desativado": "Nonaktif",
+  "ativar": "Aktifkan",
+  "desativar": "Nonaktifkan",
+  "dica_desativado": "Janelo tidak mengubah game ini.",
+  "copia": "Cadangan pengaturan",
+  "copia_dica": "Menyimpan file berisi semua pengaturanmu. Tips: simpan di layanan cloud agar tidak hilang saat Windows diinstal ulang.",
+  "copia_em": "Tersimpan otomatis di {0}",
+  "copia_erro": "Tidak bisa menyimpan di {0}. Pastikan foldernya masih ada.",
+  "copia_escolher": "Pilih folder",
+  "copia_achei": "Ada cadangan di folder ini. Jumlah game: {0}. Mana yang ingin dipakai?",
+  "copia_usar": "Pakai cadangan",
+  "copia_manter": "Tetap pakai yang di PC ini",
+  "copia_voltou": "Pengaturan dipulihkan."
  }
 }

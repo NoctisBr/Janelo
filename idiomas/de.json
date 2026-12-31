@@ -12,7 +12,6 @@
   "com_borda": "Mit Rahmen",
   "sem_borda": "Randlos",
   "fechado": "Geschlossen",
-  "aplica_sozinho": "Automatisch",
   "manual": "Manuell",
   "tirar": "Rahmen entfernen",
   "aplicando": "Wird angewendet...",
@@ -130,6 +129,20 @@
   "um_grande": "Ein großes",
   "grade": "Raster",
   "desfazer": "Rückgängig",
-  "d_todos": "ziehen zum Verschieben, auf ein anderes ablegen zum Tauschen"
+  "d_todos": "ziehen zum Verschieben, auf ein anderes ablegen zum Tauschen",
+  "ativo": "Aktiv",
+  "desativado": "Aus",
+  "ativar": "Einschalten",
+  "desativar": "Ausschalten",
+  "dica_desativado": "Janelo lässt dieses Spiel in Ruhe.",
+  "copia": "Sicherung der Einstellungen",
+  "copia_dica": "Speichert eine Datei mit allen Einstellungen. Tipp: Lege sie in einem Cloud-Dienst ab, damit sie eine Neuinstallation von Windows übersteht.",
+  "copia_em": "Wird automatisch gespeichert in {0}",
+  "copia_erro": "Speichern in {0} nicht möglich. Prüfe, ob der Ordner noch existiert.",
+  "copia_escolher": "Ordner wählen",
+  "copia_achei": "In diesem Ordner liegt eine Sicherung. Spiele darin: {0}. Welche möchtest du verwenden?",
+  "copia_usar": "Sicherung verwenden",
+  "copia_manter": "Die dieses PCs behalten",
+  "copia_voltou": "Einstellungen wiederhergestellt."
  }
 }

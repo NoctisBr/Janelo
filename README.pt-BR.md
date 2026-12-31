@@ -60,6 +60,8 @@ O Janelo é grátis e vai continuar assim. Se ele te ajudou e você quiser retri
 
 Ficam em `%APPDATA%\Janelo\config.json`. O Janelo não acessa a internet nem coleta dados.
 
+Em **Configurações > Cópia das configurações** você escolhe uma pasta, e o Janelo salva nela um arquivo com todas as suas configurações. Dica: use a pasta de um serviço de nuvem. Depois de formatar o PC, escolha a mesma pasta e clique em **Usar a cópia**.
+
 ## Traduções
 
 Os textos ficam em [`idiomas`](idiomas), um arquivo JSON por idioma. Correções de falantes nativos são muito bem-vindas. A compilação para se faltar uma frase em algum idioma.

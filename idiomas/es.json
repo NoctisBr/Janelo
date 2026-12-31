@@ -12,7 +12,6 @@
   "com_borda": "Con borde",
   "sem_borda": "Sin borde",
   "fechado": "Cerrado",
-  "aplica_sozinho": "Se aplica solo",
   "manual": "Manual",
   "tirar": "Quitar el borde",
   "aplicando": "Aplicando...",
@@ -130,6 +129,20 @@
   "um_grande": "Uno grande",
   "grade": "Cuadrícula",
   "desfazer": "Deshacer",
-  "d_todos": "arrastra para mover, suelta sobre otro para intercambiar"
+  "d_todos": "arrastra para mover, suelta sobre otro para intercambiar",
+  "ativo": "Activo",
+  "desativado": "Desactivado",
+  "ativar": "Activar",
+  "desativar": "Desactivar",
+  "dica_desativado": "Janelo no toca este juego.",
+  "copia": "Copia de la configuración",
+  "copia_dica": "Guarda un archivo con toda tu configuración. Consejo: ponlo en un servicio en la nube para no perderlo si formateas el PC.",
+  "copia_em": "Se guarda sola en {0}",
+  "copia_erro": "No se pudo guardar en {0}. Comprueba que la carpeta aún existe.",
+  "copia_escolher": "Elegir carpeta",
+  "copia_achei": "Hay una copia en esta carpeta. Juegos en ella: {0}. ¿Cuál quieres usar?",
+  "copia_usar": "Usar la copia",
+  "copia_manter": "Mantener la de este PC",
+  "copia_voltou": "Configuración recuperada."
  }
 }

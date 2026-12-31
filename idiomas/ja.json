@@ -12,7 +12,6 @@
   "com_borda": "枠あり",
   "sem_borda": "枠なし",
   "fechado": "終了",
-  "aplica_sozinho": "自動で適用",
   "manual": "手動",
   "tirar": "枠を消す",
   "aplicando": "適用中...",
@@ -130,6 +129,20 @@
   "um_grande": "1つを大きく",
   "grade": "グリッド",
   "desfazer": "元に戻す",
-  "d_todos": "ドラッグで移動、別のゲームに重ねると入れ替え"
+  "d_todos": "ドラッグで移動、別のゲームに重ねると入れ替え",
+  "ativo": "有効",
+  "desativado": "無効",
+  "ativar": "有効にする",
+  "desativar": "無効にする",
+  "dica_desativado": "Janeloはこのゲームに何もしません。",
+  "copia": "設定のバックアップ",
+  "copia_dica": "すべての設定を1つのファイルに保存します。ヒント: クラウドサービスに置くと、Windowsを再インストールしても失われません。",
+  "copia_em": "自動保存先: {0}",
+  "copia_erro": "{0} に保存できませんでした。フォルダーがあるか確認してください。",
+  "copia_escolher": "フォルダーを選択",
+  "copia_achei": "このフォルダーにバックアップがあります。ゲーム数: {0}。どちらを使いますか？",
+  "copia_usar": "バックアップを使う",
+  "copia_manter": "このPCの設定を使う",
+  "copia_voltou": "設定を元に戻しました。"
  }
 }

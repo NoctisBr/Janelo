@@ -12,7 +12,6 @@
   "com_borda": "有边框",
   "sem_borda": "无边框",
   "fechado": "已关闭",
-  "aplica_sozinho": "自动应用",
   "manual": "手动",
   "tirar": "去除边框",
   "aplicando": "正在应用...",
@@ -130,6 +129,20 @@
   "um_grande": "一大多小",
   "grade": "网格",
   "desfazer": "撤销",
-  "d_todos": "拖动可移动，放到另一个上可互换"
+  "d_todos": "拖动可移动，放到另一个上可互换",
+  "ativo": "已启用",
+  "desativado": "已停用",
+  "ativar": "启用",
+  "desativar": "停用",
+  "dica_desativado": "Janelo 不会改动这个游戏。",
+  "copia": "设置备份",
+  "copia_dica": "把所有设置保存为一个文件。提示：放在云存储中，重装 Windows 也不会丢失。",
+  "copia_em": "自动保存到 {0}",
+  "copia_erro": "无法保存到 {0}。请确认该文件夹仍然存在。",
+  "copia_escolher": "选择文件夹",
+  "copia_achei": "此文件夹中有一份备份，游戏数：{0}。要使用哪一份？",
+  "copia_usar": "使用备份",
+  "copia_manter": "保留这台电脑的",
+  "copia_voltou": "设置已恢复。"
  }
 }

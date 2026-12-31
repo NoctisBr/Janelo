@@ -12,7 +12,6 @@
   "com_borda": "Avec bordure",
   "sem_borda": "Sans bordure",
   "fechado": "Fermé",
-  "aplica_sozinho": "Application automatique",
   "manual": "Manuel",
   "tirar": "Retirer la bordure",
   "aplicando": "Application...",
@@ -130,6 +129,20 @@
   "um_grande": "Un grand",
   "grade": "Grille",
   "desfazer": "Annuler",
-  "d_todos": "glissez pour déplacer, déposez sur un autre pour échanger"
+  "d_todos": "glissez pour déplacer, déposez sur un autre pour échanger",
+  "ativo": "Actif",
+  "desativado": "Désactivé",
+  "ativar": "Activer",
+  "desativar": "Désactiver",
+  "dica_desativado": "Janelo ne touche pas à ce jeu.",
+  "copia": "Copie des paramètres",
+  "copia_dica": "Enregistre un fichier avec tous vos paramètres. Astuce : placez-le dans un service cloud pour ne pas le perdre si vous réinstallez Windows.",
+  "copia_em": "Enregistrée automatiquement dans {0}",
+  "copia_erro": "Impossible d'enregistrer dans {0}. Vérifiez que le dossier existe encore.",
+  "copia_escolher": "Choisir un dossier",
+  "copia_achei": "Une copie existe dans ce dossier. Jeux enregistrés : {0}. Laquelle voulez-vous utiliser ?",
+  "copia_usar": "Utiliser la copie",
+  "copia_manter": "Garder celle de ce PC",
+  "copia_voltou": "Paramètres récupérés."
  }
 }
