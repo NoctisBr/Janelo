@@ -6,27 +6,29 @@
 
 [Read in English](README.md)
 
-![Tela principal do Janelo](docs/screenshot-pt-BR.png)
+![Tela principal do Janelo](docs/screenshot-pt-BR.jpg)
 
 ## Por quê
 
-Quando um programa tira a borda, muitos jogos continuam calculando o mouse com o tamanho antigo da janela, e o clique cai no lugar errado. O Janelo faz o jogo perceber o tamanho novo e depois confere se a mudança ficou.
+Quando você joga em modo janela, a borda ocupa espaço na tela e distrai. O Janelo tira essa borda: sobra mais espaço para o jogo e o monitor fica mais limpo.
+
+Já usei alternativas e achei a interface meio confusa, então quis fazer a mais simples possível. De quebra, dá para cobrir de preto tudo o que sobra em volta do jogo, perfeito para monitores OLED.
 
 ## O que ele faz
 
-- Encontra os jogos abertos sozinho e mostra cada um só uma vez
-- Tira a borda, e devolve mesmo depois de reiniciar o app
+- Encontra só os jogos abertos e mostra tudo de forma simples
+- Tira a borda da janela
 - Realinha o mouse, com um modo mais forte para jogos teimosos
-- Tela toda, mesmo tamanho de antes ou um tamanho à sua escolha
-- Move e redimensiona o jogo arrastando um desenho do seu monitor
-- Opções por jogo: aplicar ao abrir, prender o mouse, escurecer o resto da tela, silenciar ao sair
-- Jogos salvos por mais recentes, nome ou grupos seus
-- Vários jogos ao mesmo tempo: lado a lado, um grande ou em grade
+- Move e redimensiona o jogo com facilidade, arrastando na prévia do monitor
+- Silencia o jogo quando você sai dele com Alt + Tab
+- Escurece em volta: cobre de preto o resto da tela enquanto você joga
+- Lembra os ajustes de cada jogo, mesmo depois de reiniciar
+- Funciona com vários jogos ao mesmo tempo e em vários monitores
 - Atalhos globais, todos opcionais
-- Tema claro e escuro
+- Cópia das configurações, para guardar e recuperar quando precisar
 - 16 idiomas
 
-![Vários jogos organizados em um monitor](docs/multi-pt-BR.png)
+![Vários jogos organizados em um monitor](docs/multi-pt-BR.jpg)
 
 ## Instalar
 
@@ -79,5 +81,7 @@ Os links e o e-mail da tela Sobre vêm do `projeto.json`. Um campo vazio esconde
 ## Licença
 
 [MIT](LICENSE). A interface é feita com [Slint](https://slint.dev), usado sob a licença royalty-free, e a fonte é a [Figtree](https://github.com/erikdkennedy/figtree), sob a SIL Open Font License. Veja [THIRD-PARTY.txt](THIRD-PARTY.txt).
+
+Os nomes e ícones dos jogos nas imagens pertencem aos seus donos. O Janelo não tem ligação com eles.
 
 Feito com a ajuda do Claude.

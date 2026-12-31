@@ -6,27 +6,29 @@
 
 [Leia em português](README.pt-BR.md)
 
-![Janelo's main window](docs/screenshot-en.png)
+![Janelo's main window](docs/screenshot-en.jpg)
 
 ## Why
 
-When a tool strips a game's border, many games keep using the old window size to work out where the mouse is, so clicks land in the wrong place. Janelo makes the game notice the new size, then checks that the change held.
+When you play in windowed mode, the border takes up screen space and distracts you. Janelo removes it, leaving more room for the game and a cleaner monitor.
+
+I had tried other tools and found their interfaces a bit confusing, so I wanted to make the simplest one I could. As a bonus, it can cover everything around the game in black, perfect for OLED monitors.
 
 ## What it does
 
-- Finds open games on its own and lists each one only once
-- Removes the border, and puts it back even after you restart the app
+- Finds only the games you have open and keeps everything simple
+- Removes the window border
 - Realigns the mouse, with a stronger mode for stubborn games
-- Full screen, same size as before, or a size you choose
-- Move and resize the game by dragging a small drawing of your monitor
-- Per-game options: apply on launch, lock the mouse, dim the rest of the screen, mute when you switch away
-- Saved games sorted by recent, name or your own groups
-- Several games at once: side by side, one large or in a grid
+- Move and resize the game easily by dragging it in the monitor preview
+- Mutes the game when you Alt + Tab away
+- Dims the surroundings: covers the rest of the screen in black while you play
+- Remembers each game's settings, even after a restart
+- Works with several games at once and on multiple monitors
 - Global shortcuts, each one optional
-- Light and dark themes
+- Settings backup, to save and recover them whenever you need
 - 16 languages
 
-![Several games arranged on one monitor](docs/multi-en.png)
+![Several games arranged on one monitor](docs/multi-en.jpg)
 
 ## Install
 
@@ -71,5 +73,7 @@ The links and e-mail shown in the About screen come from `projeto.json`. An empt
 ## License
 
 [MIT](LICENSE). The interface is made with [Slint](https://slint.dev), used under its royalty-free license, and the font is [Figtree](https://github.com/erikdkennedy/figtree), under the SIL Open Font License. See [THIRD-PARTY.txt](THIRD-PARTY.txt).
+
+The game names and icons in the images belong to their owners. Janelo is not affiliated with them.
 
 Built with the help of Claude.
