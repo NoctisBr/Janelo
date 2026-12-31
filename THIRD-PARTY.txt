@@ -1,7 +1,7 @@
 Janelo uses the software below. Their licenses follow the list.
 
 Figtree font: SIL Open Font License 1.1, Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
-Slint: used under the Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0 (https://slint.dev)
+Slint: used under the GNU General Public License, version 3 (https://slint.dev). The text is the same as in LICENSE.
 
 adler2 2.0.1: 0BSD OR MIT OR Apache-2.0 (https://github.com/oyvindln/adler2)
 allocator-api2 0.2.22: MIT OR Apache-2.0 (https://github.com/zakarumych/allocator-api2)

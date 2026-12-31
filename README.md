@@ -76,7 +76,9 @@ The links and e-mail shown in the About screen come from `projeto.json`. An empt
 
 ## License
 
-[MIT](LICENSE). The interface is made with [Slint](https://slint.dev), used under its royalty-free license, and the font is [Figtree](https://github.com/erikdkennedy/figtree), under the SIL Open Font License. See [THIRD-PARTY.txt](THIRD-PARTY.txt).
+Copyright (c) 2026 Sérgio Marçoli Jr. Janelo is licensed under the [GNU GPL, version 3](LICENSE): you can use, study, change and share it. If you distribute a copy or a modified version, free or paid, it must stay under the GPLv3 with its source code available. Versions 1.0.0 and 1.1.0 were released under the MIT license.
+
+The interface is made with [Slint](https://slint.dev), used under the GPLv3, and the font is [Figtree](https://github.com/erikdkennedy/figtree), under the SIL Open Font License. See [THIRD-PARTY.txt](THIRD-PARTY.txt).
 
 The game names and icons in the images belong to their owners. Janelo is not affiliated with them.
 

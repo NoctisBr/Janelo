@@ -1,6 +1,6 @@
 [package]
 name = "janelo"
-license = "MIT"
+license = "GPL-3.0-only"
 description = "Borderless windows for games"
 version = "1.1.0"
 authors = ["Sérgio Marçoli Jr <janelo.app@gmail.com>"]

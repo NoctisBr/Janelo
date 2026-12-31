@@ -84,7 +84,9 @@ Os links e o e-mail da tela Sobre vêm do `projeto.json`. Um campo vazio esconde
 
 ## Licença
 
-[MIT](LICENSE). A interface é feita com [Slint](https://slint.dev), usado sob a licença royalty-free, e a fonte é a [Figtree](https://github.com/erikdkennedy/figtree), sob a SIL Open Font License. Veja [THIRD-PARTY.txt](THIRD-PARTY.txt).
+Copyright (c) 2026 Sérgio Marçoli Jr. O Janelo usa a [GNU GPL, versão 3](LICENSE): você pode usar, estudar, modificar e distribuir. Se distribuir uma cópia ou versão modificada, de graça ou não, ela precisa continuar sob a GPLv3 e com o código disponível. As versões 1.0.0 e 1.1.0 saíram sob a licença MIT.
+
+A interface é feita com [Slint](https://slint.dev), usado sob a GPLv3, e a fonte é a [Figtree](https://github.com/erikdkennedy/figtree), sob a SIL Open Font License. Veja [THIRD-PARTY.txt](THIRD-PARTY.txt).
 
 Os nomes e ícones dos jogos nas imagens pertencem aos seus donos. O Janelo não tem ligação com eles.
 
