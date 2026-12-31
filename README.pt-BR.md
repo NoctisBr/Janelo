@@ -6,6 +6,8 @@
 
 [Read in English](README.md)
 
+https://github.com/user-attachments/assets/974b5cb9-0fc1-4fc2-b7aa-a889b97aac67
+
 ![Tela principal do Janelo](docs/screenshot-pt-BR.jpg)
 
 ## Por quê

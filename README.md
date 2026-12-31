@@ -6,6 +6,8 @@
 
 [Leia em português](README.pt-BR.md)
 
+https://github.com/user-attachments/assets/974b5cb9-0fc1-4fc2-b7aa-a889b97aac67
+
 ![Janelo's main window](docs/screenshot-en.jpg)
 
 ## Why
