@@ -12,7 +12,11 @@
 
 When you play in windowed mode, the border takes up screen space and distracts you. Janelo removes it, leaving more room for the game and a cleaner monitor.
 
-I had tried other tools and found their interfaces a bit confusing, so I wanted to make the simplest one I could. As a bonus, it can cover everything around the game in black, perfect for OLED monitors.
+![The same game with and without its border](docs/before-after-en.jpg)
+
+I had tried other tools and found their interfaces a bit confusing, so I wanted to make the simplest one I could. As a bonus, it can cover everything around the game in black, perfect for OLED monitors:
+
+![The rest of the screen turning black around the game](docs/dim.gif)
 
 ## What it does
 
@@ -48,7 +52,7 @@ Found a problem or have a suggestion? Open an [issue](https://github.com/NoctisB
 
 ## Support
 
-Janelo is free and will stay that way. If it helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sergiomarcolijr).
+The GitHub version is free and will stay that way. If it helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sergiomarcolijr).
 
 ## Settings
 

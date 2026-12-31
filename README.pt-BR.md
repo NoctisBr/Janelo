@@ -12,7 +12,11 @@
 
 Quando você joga em modo janela, a borda ocupa espaço na tela e distrai. O Janelo tira essa borda: sobra mais espaço para o jogo e o monitor fica mais limpo.
 
-Já usei alternativas e achei a interface meio confusa, então quis fazer a mais simples possível. De quebra, dá para cobrir de preto tudo o que sobra em volta do jogo, perfeito para monitores OLED.
+![O mesmo jogo com borda e sem borda](docs/before-after-pt-BR.jpg)
+
+Já usei alternativas e achei a interface meio confusa, então quis fazer a mais simples possível. De quebra, dá para cobrir de preto tudo o que sobra em volta do jogo, perfeito para monitores OLED:
+
+![O resto da tela ficando preto em volta do jogo](docs/dim.gif)
 
 ## O que ele faz
 
@@ -48,7 +52,7 @@ Achou um problema ou tem uma sugestão? Abra uma [issue](https://github.com/Noct
 
 ## Apoie
 
-O Janelo é grátis e vai continuar assim. Se ele te ajudou e você quiser retribuir:
+A versão do GitHub é grátis e vai continuar assim. Se o Janelo te ajudou e você quiser retribuir:
 
 **Pix** (chave aleatória, em nome de Sérgio Marçoli Jr)
 
