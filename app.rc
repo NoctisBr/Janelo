@@ -2,8 +2,8 @@
 1 ICON "icone.ico"
 1 RT_MANIFEST "app.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,1,1,0
+PRODUCTVERSION 1,1,1,0
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
@@ -13,9 +13,9 @@ BEGIN
    VALUE "ProductName", "Janelo"
    VALUE "CompanyName", L"S\x00e9rgio Mar\x00e7oli Jr"
    VALUE "LegalCopyright", L"\x00a9 2026 S\x00e9rgio Mar\x00e7oli Jr, GPLv3"
-   VALUE "FileVersion", "1.1.0"
+   VALUE "FileVersion", "1.1.1"
    VALUE "OriginalFilename", "Janelo.exe"
-   VALUE "ProductVersion", "1.1.0"
+   VALUE "ProductVersion", "1.1.1"
   END
  END
  BLOCK "VarFileInfo"
